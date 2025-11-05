@@ -1,0 +1,147 @@
+LUA GM工具分析
+账号a12345 密码123456
+[20:51:58]  管理工具进入(37):127.0.0.1:58349
+========== GM工具数据到达 ==========
+连接ID:	37
+原始数据长度:	374
+原始数据十六进制:	91 DA 01 72 71 4C 2C 64 65 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 58 43 2C 68 59 2C 71 36 2C 30 57 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 65 73 2C 59 78 2C 76 74 2C 78 69 2C 43 62 2C 6A 31 2C 76 74 2C 5A 75 2C 32 33 2C 55 63 2C 76 74 2C 63 4B 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 76 64 2C 57 61 2C 45 54 2C 56 50 2C 6A 31 2C 68 59 2C 43 78 2C 57 61 2C 43 4F 2C 63 4B 2C 77 64 2C 78 69 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 41 75 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 32 33 2C 64 65 2C 51 69 2C 68 59 2C 50 57 2C 70 46 2C 6A 31 2C 68 59 2C 56 50 2C 64 63 2C 41 61 2C 77 64 2C 53 39 2C 33 43 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 44 54 2C 55 63 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 68 59 2C 61 57 2C 33 43 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 67 5A 2C 56 50 2C 64 63 2C 44 47 2C 79 50 2C 4A 41 2C 64 63 2C 44 47 2C 65 73 2C 71 36 2C 41 75 2C 56 65 2C 65 73 2C 41 61 2C 50 66 2C 32 57 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 58 43 2C 68 59 2C 71 36 2C 30 57 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 3D 	374
+检测到MessagePack格式，使用MessagePack解码
+戁rqL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,hY,aW,3C,Cb,xi,Pf,NR,gZ,VP,dc,DG,yP,JA,dc,DG,es,q6,Au,Ve,es,Aa,Pf,2W,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,u2,=
+MessagePack解码后类型:	table
+MessagePack解码后内容:
+  数组长度:	1
+  [1] =	qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,hY,aW,3C,Cb,xi,Pf,NR,gZ,VP,dc,DG,yP,JA,dc,DG,es,q6,Au,Ve,es,Aa,Pf,2W,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,u2,=
+      类型:	string
+      长度:	370
+=====================================
+========== 管理工具类:数据处理 ==========
+连接ID:	37
+参数aaa类型:	table
+参数aaa内容:
+  数组长度:	1
+  [1] =	qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,hY,aW,3C,Cb,xi,Pf,NR,gZ,VP,dc,DG,yP,JA,dc,DG,es,q6,Au,Ve,es,Aa,Pf,2W,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,u2,=
+      类型:	string
+========================================
+使用MessagePack解码后的数组格式
+管理工具类:数据处理内容: 112345*-*12345do local ret={["密码"]="123456",["账号"]="a12345"} return ret end12345*-*12345
+
+PYTHON GM工具分析
+账号a12345 密码123456
+发送两次才收到数据
+[20:55:55]  管理工具进入(42):127.0.0.1:59113
+========== GM工具数据到达 ==========
+连接ID:	42
+原始数据长度:	376
+原始数据十六进制:	91 DA 01 72 71 4C 2C 64 65 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 58 43 2C 68 59 2C 71 36 2C 30 57 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 65 73 2C 59 78 2C 76 74 2C 78 69 2C 43 62 2C 6A 31 2C 76 74 2C 5A 75 2C 32 33 2C 55 63 2C 76 74 2C 63 4B 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 76 64 2C 57 61 2C 45 54 2C 56 50 2C 6A 31 2C 68 59 2C 43 78 2C 57 61 2C 43 4F 2C 63 4B 2C 77 64 2C 78 69 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 41 75 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 32 33 2C 64 65 2C 51 69 2C 68 59 2C 50 57 2C 70 46 2C 6A 31 2C 68 59 2C 56 50 2C 64 63 2C 41 61 2C 77 64 2C 53 39 2C 33 43 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 44 54 2C 55 63 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 68 59 2C 61 57 2C 33 43 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 67 5A 2C 56 50 2C 64 63 2C 44 47 2C 79 50 2C 4A 41 2C 64 63 2C 44 47 2C 65 73 2C 71 36 2C 41 75 2C 56 65 2C 65 73 2C 41 61 2C 50 66 2C 32 57 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 58 43 2C 68 59 2C 71 36 2C 30 57 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 3D 78 01 	376
+检测到MessagePack格式，使用MessagePack解码
+戁rqL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,hY,aW,3C,Cb,xi,Pf,NR,gZ,VP,dc,DG,yP,JA,dc,DG,es,q6,Au,Ve,es,Aa,Pf,2W,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,u2,=x
+断开连接
+MessagePack解码后类型:	nil
+MessagePack解码后内容:
+  值:	nil
+=====================================
+========== 管理工具类:数据处理 ==========
+连接ID:	42
+参数aaa类型:	nil
+参数aaa内容:
+  值:	nil
+========================================
+不支持的数据格式:	nil
+
+
+LUA GM工具分析
+账号a123456 密码123456
+[20:54:30]  管理工具进入(39):127.0.0.1:58808
+========== GM工具数据到达 ==========
+连接ID:	39
+原始数据长度:	376
+原始数据十六进制:	91 DA 01 74 71 4C 2C 64 65 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 58 43 2C 68 59 2C 71 36 2C 30 57 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 65 73 2C 59 78 2C 76 74 2C 78 69 2C 43 62 2C 6A 31 2C 76 74 2C 5A 75 2C 32 33 2C 55 63 2C 76 74 2C 63 4B 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 76 64 2C 57 61 2C 45 54 2C 56 50 2C 6A 31 2C 68 59 2C 43 78 2C 57 61 2C 43 4F 2C 63 4B 2C 77 64 2C 78 69 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 41 75 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 32 33 2C 64 65 2C 51 69 2C 68 59 2C 50 57 2C 70 46 2C 6A 31 2C 68 59 2C 56 50 2C 64 63 2C 41 61 2C 77 64 2C 53 39 2C 33 43 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 44 54 2C 55 63 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 5A 75 2C 41 75 2C 48 75 2C 71 36 2C 4A 41 2C 64 63 2C 44 47 2C 65 73 2C 71 36 2C 6D 50 2C 4E 52 2C 44 54 2C 41 61 2C 41 75 2C 44 32 2C 44 54 2C 50 38 2C 6D 50 2C 63 4B 2C 43 62 2C 50 38 2C 76 74 2C 44 47 2C 76 64 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 32 33 2C 33 43 2C 6D 39 2C 6E 42 2C 58 43 2C 61 62 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 	376
+检测到MessagePack格式，使用MessagePack解码
+戁tqL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,Au,Hu,q6,JA,dc,DG,es,q6,mP,NR,DT,Aa,Au,D2,DT,P8,mP,cK,Cb,P8,vt,DG,vd,S9,qL,ab,qL,q6,23,3C,m9,nB,XC,ab,cj,xi,qL,CO,vd,VP,
+MessagePack解码后类型:	table
+MessagePack解码后内容:
+  数组长度:	1
+  [1] =	qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,Au,Hu,q6,JA,dc,DG,es,q6,mP,NR,DT,Aa,Au,D2,DT,P8,mP,cK,Cb,P8,vt,DG,vd,S9,qL,ab,qL,q6,23,3C,m9,nB,XC,ab,cj,xi,qL,CO,vd,VP,
+      类型:	string
+      长度:	372
+=====================================
+========== 管理工具类:数据处理 ==========
+连接ID:	39
+参数aaa类型:	table
+参数aaa内容:
+  数组长度:	1
+  [1] =	qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,Au,Hu,q6,JA,dc,DG,es,q6,mP,NR,DT,Aa,Au,D2,DT,P8,mP,cK,Cb,P8,vt,DG,vd,S9,qL,ab,qL,q6,23,3C,m9,nB,XC,ab,cj,xi,qL,CO,vd,VP,
+      类型:	string
+========================================
+使用MessagePack解码后的数组格式
+管理工具类:数据处理内容: 112345*-*12345do local ret={["密码"]="123456",["账号"]="a123456"} return ret end12345*-*12345
+
+
+PYTHON GM工具分析
+账号a123456 密码123456
+[20:57:38]  管理工具进入(43):127.0.0.1:59531
+========== GM工具数据到达 ==========
+连接ID:	43
+原始数据长度:	376
+原始数据十六进制:	91 DA 01 74 71 4C 2C 64 65 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 58 43 2C 68 59 2C 71 36 2C 30 57 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 65 73 2C 59 78 2C 76 74 2C 78 69 2C 43 62 2C 6A 31 2C 76 74 2C 5A 75 2C 32 33 2C 55 63 2C 76 74 2C 63 4B 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 76 64 2C 57 61 2C 45 54 2C 56 50 2C 6A 31 2C 68 59 2C 43 78 2C 57 61 2C 43 4F 2C 63 4B 2C 77 64 2C 78 69 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 41 75 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 32 33 2C 64 65 2C 51 69 2C 68 59 2C 50 57 2C 70 46 2C 6A 31 2C 68 59 2C 56 50 2C 64 63 2C 41 61 2C 77 64 2C 53 39 2C 33 43 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 44 54 2C 55 63 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 5A 75 2C 41 75 2C 48 75 2C 71 36 2C 4A 41 2C 64 63 2C 44 47 2C 65 73 2C 71 36 2C 6D 50 2C 4E 52 2C 44 54 2C 41 61 2C 41 75 2C 44 32 2C 44 54 2C 50 38 2C 6D 50 2C 63 4B 2C 43 62 2C 50 38 2C 76 74 2C 44 47 2C 76 64 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 32 33 2C 33 43 2C 6D 39 2C 6E 42 2C 58 43 2C 61 62 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 	376
+检测到MessagePack格式，使用MessagePack解码
+戁tqL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,Au,Hu,q6,JA,dc,DG,es,q6,mP,NR,DT,Aa,Au,D2,DT,P8,mP,cK,Cb,P8,vt,DG,vd,S9,qL,ab,qL,q6,23,3C,m9,nB,XC,ab,cj,xi,qL,CO,vd,VP,
+MessagePack解码后类型:	table
+MessagePack解码后内容:
+  数组长度:	1
+  [1] =	qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,Au,Hu,q6,JA,dc,DG,es,q6,mP,NR,DT,Aa,Au,D2,DT,P8,mP,cK,Cb,P8,vt,DG,vd,S9,qL,ab,qL,q6,23,3C,m9,nB,XC,ab,cj,xi,qL,CO,vd,VP,
+      类型:	string
+      长度:	372
+=====================================
+========== 管理工具类:数据处理 ==========
+连接ID:	43
+参数aaa类型:	table
+参数aaa内容:
+  数组长度:	1
+  [1] =	qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,Au,Hu,q6,JA,dc,DG,es,q6,mP,NR,DT,Aa,Au,D2,DT,P8,mP,cK,Cb,P8,vt,DG,vd,S9,qL,ab,qL,q6,23,3C,m9,nB,XC,ab,cj,xi,qL,CO,vd,VP,
+      类型:	string
+========================================
+使用MessagePack解码后的数组格式
+管理工具类:数据处理内容: 112345*-*12345do local ret={["密码"]="123456",["账号"]="a123456"} return ret end12345*-*12345
+
+
+
+LUA GM工具分析
+账号a1234567 密码123456
+[20:58:36]  管理工具进入(44):127.0.0.1:59781
+========== GM工具数据到达 ==========
+连接ID:	44
+原始数据长度:	384
+原始数据十六进制:	91 DA 01 7C 71 4C 2C 64 65 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 58 43 2C 68 59 2C 71 36 2C 30 57 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 65 73 2C 59 78 2C 76 74 2C 78 69 2C 43 62 2C 6A 31 2C 76 74 2C 5A 75 2C 32 33 2C 55 63 2C 76 74 2C 63 4B 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 76 64 2C 57 61 2C 45 54 2C 56 50 2C 6A 31 2C 68 59 2C 43 78 2C 57 61 2C 43 4F 2C 63 4B 2C 77 64 2C 78 69 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 41 75 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 32 33 2C 64 65 2C 51 69 2C 68 59 2C 50 57 2C 70 46 2C 6A 31 2C 68 59 2C 56 50 2C 64 63 2C 41 61 2C 77 64 2C 53 39 2C 33 43 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 44 54 2C 55 63 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 5A 75 2C 32 33 2C 78 69 2C 44 54 2C 57 61 2C 41 75 2C 44 32 2C 44 54 2C 50 38 2C 6D 50 2C 44 32 2C 65 73 2C 78 69 2C 76 74 2C 68 59 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 76 64 2C 4A 41 2C 50 66 2C 6A 36 2C 36 44 2C 59 78 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 30 57 2C 50 57 2C 33 43 2C 6D 39 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 32 33 2C 76 64 2C 3D 3D 	384
+检测到MessagePack格式，使用MessagePack解码
+戁|qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,23,xi,DT,Wa,Au,D2,DT,P8,mP,D2,es,xi,vt,hY,Cb,xi,Pf,NR,vd,JA,Pf,j6,6D,Yx,qL,de,Au,CO,23,2W,u2,0W,PW,3C,m9,S9,qL,ab,qL,q6,23,vd,==
+MessagePack解码后类型:	table
+MessagePack解码后内容:
+  数组长度:	1
+  [1] =	qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,23,xi,DT,Wa,Au,D2,DT,P8,mP,D2,es,xi,vt,hY,Cb,xi,Pf,NR,vd,JA,Pf,j6,6D,Yx,qL,de,Au,CO,23,2W,u2,0W,PW,3C,m9,S9,qL,ab,qL,q6,23,vd,==
+      类型:	string
+      长度:	380
+=====================================
+========== 管理工具类:数据处理 ==========
+连接ID:	44
+参数aaa类型:	table
+参数aaa内容:
+  数组长度:	1
+  [1] =	qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,23,xi,DT,Wa,Au,D2,DT,P8,mP,D2,es,xi,vt,hY,Cb,xi,Pf,NR,vd,JA,Pf,j6,6D,Yx,qL,de,Au,CO,23,2W,u2,0W,PW,3C,m9,S9,qL,ab,qL,q6,23,vd,==
+      类型:	string
+========================================
+使用MessagePack解码后的数组格式
+管理工具类:数据处理内容: 112345*-*12345do local ret={["密码"]="123456",["账号"]="a1234567"} return ret end12345*-*12345
+
+
+
+PYTHON GM工具分析
+账号a1234567 密码123456
+[20:59:25]  管理工具进入(45):127.0.0.1:59976
+========== GM工具数据到达 ==========
+连接ID:	45
+原始数据长度:	376
+原始数据十六进制:	91 DA 01 7C 71 4C 2C 64 65 2C 63 6A 2C 78 69 2C 71 4C 2C 43 4F 2C 76 64 2C 56 50 2C 58 43 2C 68 59 2C 71 36 2C 30 57 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 65 73 2C 59 78 2C 76 74 2C 78 69 2C 43 62 2C 6A 31 2C 76 74 2C 5A 75 2C 32 33 2C 55 63 2C 76 74 2C 63 4B 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 76 64 2C 57 61 2C 45 54 2C 56 50 2C 6A 31 2C 68 59 2C 43 78 2C 57 61 2C 43 4F 2C 63 4B 2C 77 64 2C 78 69 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 41 75 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 32 33 2C 64 65 2C 51 69 2C 68 59 2C 50 57 2C 70 46 2C 6A 31 2C 68 59 2C 56 50 2C 64 63 2C 41 61 2C 77 64 2C 53 39 2C 33 43 2C 44 54 2C 6D 50 2C 69 73 2C 33 43 2C 44 54 2C 55 63 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 5A 75 2C 32 33 2C 78 69 2C 44 54 2C 57 61 2C 41 75 2C 44 32 2C 44 54 2C 50 38 2C 6D 50 2C 44 32 2C 65 73 2C 78 69 2C 76 74 2C 68 59 2C 43 62 2C 78 69 2C 50 66 2C 4E 52 2C 76 64 2C 4A 41 2C 50 66 2C 6A 36 2C 36 44 2C 59 78 2C 71 4C 2C 64 65 2C 41 75 2C 43 4F 2C 32 33 2C 32 57 2C 75 32 2C 30 57 2C 50 57 2C 33 43 2C 6D 39 2C 53 39 2C 71 4C 2C 61 62 2C 71 4C 2C 71 36 2C 	376
+检测到MessagePack格式，使用MessagePack解码
+戁|qL,de,cj,xi,qL,CO,vd,VP,XC,hY,q6,0W,qL,de,Au,CO,23,2W,es,Yx,vt,xi,Cb,j1,vt,Zu,23,Uc,vt,cK,Cb,xi,Pf,NR,vd,Wa,ET,VP,j1,hY,Cx,Wa,CO,cK,wd,xi,DT,mP,is,3C,Au,S9,qL,ab,qL,q6,23,de,Qi,hY,PW,pF,j1,hY,VP,dc,Aa,wd,S9,3C,DT,mP,is,3C,DT,Uc,qL,de,Au,CO,23,2W,u2,Zu,23,xi,DT,Wa,Au,D2,DT,P8,mP,D2,es,xi,vt,hY,Cb,xi,Pf,NR,vd,JA,Pf,j6,6D,Yx,qL,de,Au,CO,23,2W,u2,0W,PW,3C,m9,S9,qL,ab,qL,q6,
+[string "./Script/服务网络/MessagePack.lua"]:814: missing bytes

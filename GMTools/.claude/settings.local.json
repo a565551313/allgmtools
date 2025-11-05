@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php test_comparison.php)",
+      "Bash(D:phpstudy_proExtensionsphpphp8.2.25ntsphp.exe -v)",
+      "Bash(composer require rybakit/msgpack)",
+      "Bash(\"D:/phpstudy_pro/Extensions/php/php7.3.4nts/php.exe\" test_msgpack.php)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
