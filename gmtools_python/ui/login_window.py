@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (
     QMessageBox,
     QGroupBox,
 )
-from PyQt6.QtCore import Qt, QTimer, QObject, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, QObject, pyqtSignal, QPropertyAnimation, QEasingCurve
 from PyQt6.QtGui import QFont
 import sys
 import os
@@ -52,6 +52,13 @@ class LoginWindow(QWidget):
         self.main_window = None  # 主窗口引用
         self.auto_retry_count = 0
         self.max_auto_retry = 3
+
+        # Fade in animation
+        self.fade_in_animation = QPropertyAnimation(self, b"windowOpacity")
+        self.fade_in_animation.setDuration(500)
+        self.fade_in_animation.setStartValue(0.0)
+        self.fade_in_animation.setEndValue(1.0)
+        self.fade_in_animation.setEasingCurve(QEasingCurve.Type.InOutQuad)
 
         # 创建数据处理信号器
         self.data_handler = DataHandler()
@@ -252,6 +259,8 @@ class LoginWindow(QWidget):
     def showEvent(self, event):
         """窗口显示事件 - 自动连接"""
         super().showEvent(event)
+        # Start fade in animation
+        self.fade_in_animation.start()
         # 窗口显示后延迟一点再连接，确保UI完全初始化
         QTimer.singleShot(500, self.auto_connect)
 
