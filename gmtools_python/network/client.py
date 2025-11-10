@@ -19,9 +19,9 @@ from utils.encryptor import GMToolsEncryptor
 from config.settings import (
     SERVER_HOST,
     SERVER_PORT,
-    PACKET_HEADER,
     SEPARATOR,
 )
+from .dynamic_header import calculate_packet_header
 
 
 class GMToolsClient:
@@ -38,6 +38,9 @@ class GMToolsClient:
         self.reconnect_count = 0
         self._recv_thread: Optional[threading.Thread] = None
         self._stop_event = threading.Event()
+        self._is_closing = False  # 添加关闭标志
+        self._socket_lock = threading.Lock()  # 保护socket访问的锁
+        self._unpacker = msgpack.Unpacker(raw=False)  # 持久化unpacker，处理流式数据
 
         # 回调函数
         self.on_connect: Optional[Callable[[], None]] = None
@@ -62,16 +65,18 @@ class GMToolsClient:
             self.port = port
 
         try:
-            # 创建socket
-            self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self.socket.settimeout(10)  # 设置超时
+            # 使用锁保护socket创建和初始化
+            with self._socket_lock:
+                # 创建socket
+                self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                self.socket.settimeout(10)  # 设置超时
 
-            # 连接服务器
-            self.socket.connect((self.host, self.port))
-            self.connected = True
-            self.reconnect_count = 0
+                # 连接服务器
+                self.socket.connect((self.host, self.port))
+                self.connected = True
+                self.reconnect_count = 0
 
-            # 启动接收线程
+            # 启动接收线程（在锁外启动，避免死锁）
             self._start_receive_thread()
 
             if self.on_connect:
@@ -82,6 +87,14 @@ class GMToolsClient:
 
         except Exception as e:
             self.connected = False
+            # 确保socket被清理
+            with self._socket_lock:
+                if self.socket:
+                    try:
+                        self.socket.close()
+                    except:
+                        pass
+                    self.socket = None
             print(f"[[FAIL]] 连接服务器失败: {e}")
             if self.on_error:
                 self.on_error(e)
@@ -92,14 +105,22 @@ class GMToolsClient:
         self._stop_event.set()
         self.connected = False
 
-        if self.socket:
-            try:
-                self.socket.close()
-            except:
-                pass
+        # 使用锁保护socket关闭操作
+        with self._socket_lock:
+            if self.socket:
+                try:
+                    self.socket.close()
+                except:
+                    pass
+                self.socket = None
 
-        if self.on_disconnect:
-            self.on_disconnect()
+        # 如果正在关闭程序，不调用回调以避免访问已销毁的对象
+        if not self._is_closing and self.on_disconnect:
+            try:
+                self.on_disconnect()
+            except:
+                # 忽略回调中的异常，特别是RuntimeError
+                pass
 
         print("[i] 已断开服务器连接")
 
@@ -111,65 +132,172 @@ class GMToolsClient:
         self._recv_thread = threading.Thread(target=self._receive_loop, daemon=True)
         self._recv_thread.start()
 
+    def _calculate_consumed_bytes(self, data: bytes) -> int:
+        """
+        计算MessagePack数据实际消耗的字节数
+
+        使用二分查找的方法找到能成功解包的最小字节数
+
+        Args:
+            data: MessagePack编码的字节数据
+
+        Returns:
+            int: 实际消耗的字节数
+        """
+        if not data:
+            return 0
+
+        # 如果只有1个字节，直接尝试
+        if len(data) == 1:
+            try:
+                temp_unpacker = msgpack.Unpacker(raw=False)
+                temp_unpacker.feed(data)
+                next(iter(temp_unpacker))
+                return 1
+            except:
+                return 1
+
+        # 使用二分查找找到最小可解包的长度
+        low = 1
+        high = len(data)
+        result = len(data)  # 默认值
+
+        while low <= high:
+            mid = (low + high) // 2
+            try:
+                temp_unpacker = msgpack.Unpacker(raw=False)
+                temp_unpacker.feed(data[:mid])
+                next(iter(temp_unpacker))
+                # 能成功解包，尝试更小的长度
+                result = mid
+                high = mid - 1
+            except (msgpack.OutOfData, StopIteration):
+                # 不能解包，需要更多字节
+                low = mid + 1
+            except:
+                # 其他错误，说明这个长度不能解包
+                low = mid + 1
+
+        return result
+
     def _receive_loop(self):
         """接收数据循环"""
         buffer = b''
+        print(f"[DEBUG] 接收循环启动")
         while not self._stop_event.is_set() and self.connected:
             try:
-                if not self.socket:
-                    break
+                # 使用锁保护socket访问
+                with self._socket_lock:
+                    if not self.socket:
+                        print(f"[DEBUG] Socket无效，退出接收循环")
+                        break
+                    sock = self.socket
 
-                # 接收数据（缓冲接收）
-                chunk = self.socket.recv(4096)
+                # 在锁外进行接收操作
+                chunk = sock.recv(4096)
                 if not chunk:
                     print("[!] 服务器断开连接")
                     break
 
                 buffer += chunk
+                print(f"[DEBUG] 收到数据 {len(chunk)} 字节，Buffer总长度: {len(buffer)} 字节")
+                processed_bytes = 0  # 跟踪已处理的字节数
 
-                # 检查是否有完整的标头+数据
-                if len(buffer) >= 4:
-                    # 检查标头
-                    if buffer[:4] != PACKET_HEADER:
-                        print(f"[!] 数据标头不匹配: {buffer[:4].hex()}")
-                        # 不要断开连接，可能服务器暂时没有响应或数据不完整
+                # 循环处理缓冲区中的所有数据包
+                iteration = 0
+                while len(buffer) - processed_bytes >= 4:
+                    iteration += 1
+                    # 找到下一个包头
+                    packet_start = processed_bytes
+                    packet_header = buffer[packet_start:packet_start + 4]
+                    print(f"[DEBUG] 第{iteration}个数据包 - 位置: {packet_start}, Buffer剩余: {len(buffer) - processed_bytes}")
+
+                    # 记录数据包数据部分的起始位置
+                    data_start = packet_start + 4
+                    # 记录当前buffer中剩余的所有数据（从包头后开始）
+                    remaining_data = buffer[data_start:]
+                    print(f"[DEBUG] 数据部分长度: {len(remaining_data)} 字节")
+
+                    # 创建一个临时的unpacker来只处理当前数据包
+                    temp_unpacker = msgpack.Unpacker(raw=False)
+                    temp_unpacker.feed(remaining_data)
+
+                    try:
+                        # 尝试解包一个对象
+                        unpacked = next(iter(temp_unpacker))
+                        print(f"[DEBUG] 成功解包MessagePack数据")
+
+                        # 如果解包成功，提取并解密数据
+                        if isinstance(unpacked, list) and len(unpacked) > 0:
+                            encrypted_content = unpacked[0]
+
+                            # 解密字符串
+                            decrypted_str = GMToolsEncryptor.decrypt(encrypted_content)
+                            print(f"[+] 收到并解密的数据: {decrypted_str}")
+
+                            # 解析序号和内容 (格式: do local ret={序号=7,内容="#Y/登录成功"} return ret end)
+                            seq_no, content = self._parse_response(decrypted_str)
+                            if seq_no is not None:
+                                print(f"[+] 序号: {seq_no}, 内容: {content}")
+
+                                # 传递给UI处理
+                                if self.on_receive:
+                                    self.on_receive({
+                                        "seq_no": seq_no,
+                                        "content": content,
+                                        "raw_data": decrypted_str
+                                    })
+
+                        # 计算这个数据包消耗的实际字节数
+                        # 关键修复：使用temp_unpacker来计算实际消耗的字节数
+                        # 我们通过创建一个新unpacker并尝试解包来验证
+                        consumed_bytes = self._calculate_consumed_bytes(remaining_data)
+                        packet_length = 4 + consumed_bytes
+                        processed_bytes += packet_length
+                        print(f"[DEBUG] 数据包长度: {packet_length} (包头:4, 数据:{consumed_bytes})")
+                        print(f"[DEBUG] 已处理总字节数: {processed_bytes}, Buffer剩余: {len(buffer) - processed_bytes}")
+
+                    except msgpack.OutOfData:
+                        # 数据不完整，退出内层循环等待更多数据
+                        print(f"[DEBUG] 数据不完整，buffer剩余: {len(buffer) - processed_bytes} 字节，退出处理循环")
+                        break
+                    except StopIteration:
+                        # 没有更多对象可解包
+                        print(f"[DEBUG] 没有更多对象可解包，退出处理循环")
+                        break
+                    except Exception as e:
+                        # 解析或解密错误，跳过1字节再试
+                        print(f"[!] MessagePack解析错误: {e}")
+                        processed_bytes += 1
+                        # 不要重置unpacker，因为它是临时的
                         continue
 
-                    # 解析MessagePack长度（从第5字节开始）
-                    # 需要至少5字节来判断是否有完整数据
-                    if len(buffer) < 6:
-                        continue
-
-                    # 解析MessagePack格式
-                    # 格式：91(数组) DA(STR16) 高8位 低8位
-                    msg_type = buffer[4]
-                    str_marker = buffer[5]
-
-                    # 检查是否是STR16格式（0xDA）
-                    if str_marker == 0xDA:
-                        if len(buffer) >= 7:
-                            # 提取字符串长度
-                            str_len = (buffer[6] << 8) | buffer[7]
-                            # 检查是否有完整的数据
-                            total_len = 4 + 3 + str_len  # 标头 + MessagePack头 + 数据
-                            if len(buffer) >= total_len:
-                                # 处理完整数据
-                                try:
-                                    self._handle_received_data(buffer[:total_len])
-                                    buffer = buffer[total_len:]  # 保留剩余数据
-                                except Exception as e:
-                                    print(f"[!] 处理数据异常: {e}")
-                                    buffer = b''  # 清空缓冲区，重新开始
-                        else:
-                            # 数据不完整，等待更多数据
-                            continue
-                    else:
-                        # 未知格式，清空缓冲区
-                        buffer = b''
+                # 移除已处理的数据
+                if processed_bytes > 0:
+                    old_len = len(buffer)
+                    buffer = buffer[processed_bytes:]
+                    print(f"[DEBUG] 清理Buffer: {old_len} -> {len(buffer)} 字节，移除了 {processed_bytes} 字节")
+                else:
+                    print(f"[DEBUG] 未处理任何数据，Buffer长度: {len(buffer)}")
 
             except socket.timeout:
                 # 超时是正常的，继续等待
                 continue
+            except (ConnectionAbortedError, ConnectionResetError) as e:
+                # 连接被对方重置或中止
+                print(f"[!] 连接异常断开: {e}")
+                break
+            except OSError as e:
+                # 检查是否是socket相关的错误
+                if e.winerror == 10038:
+                    # "在一个非套接字上尝试了一个操作"
+                    print(f"[!] Socket已无效，退出接收循环")
+                    break
+                else:
+                    print(f"[!] 网络错误: {e}")
+                    if self.on_error:
+                        self.on_error(e)
+                    break
             except Exception as e:
                 print(f"[!] 接收数据异常: {e}")
                 if self.on_error:
@@ -177,6 +305,7 @@ class GMToolsClient:
                 # 不要断开连接，继续尝试接收
                 continue
 
+        # 确保在退出时设置连接状态
         self.connected = False
         if self.on_disconnect:
             self.on_disconnect()
@@ -199,6 +328,34 @@ class GMToolsClient:
             data += chunk
         return data
 
+    def _parse_response(self, response: str) -> tuple[Optional[int], Optional[str]]:
+        """
+        解析服务器返回的数据
+
+        Args:
+            response: 格式如: do local ret={序号=7,内容="#Y/登录成功"} return ret end
+
+        Returns:
+            tuple: (序号, 内容)，解析失败返回(None, None)
+        """
+        import re
+        try:
+            # 使用正则表达式提取序号和内容
+            # 匹配格式: 序号=数字,内容="字符串"
+            pattern = r'序号\s*=\s*(\d+)\s*,\s*内容\s*=\s*"([^"]*)"'
+            match = re.search(pattern, response)
+
+            if match:
+                seq_no = int(match.group(1))
+                content = match.group(2)
+                return seq_no, content
+            else:
+                print(f"[!] 无法解析响应格式: {response[:50]}...")
+                return None, None
+        except Exception as e:
+            print(f"[!] 解析响应异常: {e}")
+            return None, None
+
     def _handle_received_data(self, data: bytes):
         """
         处理接收到的数据
@@ -207,9 +364,12 @@ class GMToolsClient:
             data: 原始数据（包含标头）
         """
         try:
-            # 验证标头
-            if data[:4] != PACKET_HEADER:
-                print(f"[!] 数据标头不匹配: {data[:4].hex()}")
+            # 验证标头（只验证固定的后两个字节，因为前两个字节是动态的）
+            # 包头格式: 0x?? 0x?? 0x80 0xCB
+            # 当长度 ≤ 512 时：0x?? 0x01 0x80 0xCB
+            # 当长度 > 512 时：0x?? 0x02 0x80 0xCB
+            if len(data) >= 4 and data[2:4] != b"\x80\xcb":
+                print(f"[!] 数据标头不匹配1: {data.hex()}")
                 return
 
             # 去掉标头
@@ -226,9 +386,14 @@ class GMToolsClient:
                 decrypted_str = GMToolsEncryptor.decrypt(encrypted_content)
 
                 # 解析返回数据
-                if self.on_receive:
-                    # 这里可以根据序号进行分发
-                    self.on_receive({"raw_data": decrypted_str})
+                seq_no, content = self._parse_response(decrypted_str)
+                if seq_no is not None:
+                    if self.on_receive:
+                        self.on_receive({
+                            "seq_no": seq_no,
+                            "content": content,
+                            "raw_data": decrypted_str
+                        })
 
                 print(f"[i] 收到服务器响应: {decrypted_str[:100]}...")
 
@@ -249,30 +414,53 @@ class GMToolsClient:
         Returns:
             bool: 发送成功返回True,否则返回False
         """
-        if not self.connected or not self.socket:
+        if not self.connected:
             print("[!] 未连接到服务器")
             return False
 
         try:
-            # 组装数据：序号 + 分隔符 + 内容 + 分隔符
-            # 根据分析.txt: "112345*-*12345...end12345*-*12345"
-            data = f"{seq_no}{SEPARATOR}{content}{SEPARATOR}"
+            # 区别处理：序号=1（登录）不需要账号后缀，其他序号需要
+            if seq_no == 1:
+                # 登录格式：序号 + 分隔符 + 内容 + 分隔符
+                data = f"{seq_no}{SEPARATOR}{content}{SEPARATOR}"
+            else:
+                # 其他功能格式：序号 + 分隔符 + 内容 + 分隔符 + 账号
+                data = f"{seq_no}{SEPARATOR}{content}{SEPARATOR}{account}"
 
-            print(f"[i] 发送原始数据: {data[:100]}...")
+            print(f"【Python】原始数据: {data}")
+            print(f"【Python】原始数据长度: {len(data)} 字节")
+            print(f"【Python】序号: {seq_no}, 是否添加账号后缀: {seq_no != 1}")
 
             # 加密
             encrypted_data = GMToolsEncryptor.encrypt(data)
+            print(f"【Python】加密后数据: {encrypted_data}")
+            print(f"【Python】加密后数据长度: {len(encrypted_data)} 字节")
 
             # 使用MessagePack打包（使用binary类型，与LUA版本兼容）
             packed = msgpack.packb([encrypted_data], use_bin_type=True)
+            print(f"[Python] MessagePack打包后数据: {packed}")
+            print(f"[Python] MessagePack打包后数据长度: {len(packed)} 字节")
+            hex_str = ' '.join([f'{b:02x}' for b in packed])
+            print(f"[Python] MessagePack打包后数据(十六进制): {hex_str}")
+            print(f"[Python] MessagePack打包后数据(十六进制)长度: {len(packed)} 字节")
 
-            # 直接添加标头（不添加长度头）
-            final_data = PACKET_HEADER + packed
+            # 动态计算包头（根据MessagePack数据长度）
+            packet_header = calculate_packet_header(len(packed))
+            print(f"[Python] 动态计算的包头: {packet_header.hex()}")
 
-            # 发送数据
-            self.socket.sendall(final_data)
+            # 添加标头
+            final_data = packet_header + packed
+            print(f"[Python] 添加标头后数据: {final_data}")
+            print(f"[Python] 最终发送数据长度: {len(final_data)} 字节")
 
-            print(f"[[OK]] 数据发送成功 (序号: {seq_no})")
+            # 使用锁保护socket发送操作
+            with self._socket_lock:
+                if not self.socket:
+                    print("[!] 未连接到服务器")
+                    return False
+                self.socket.sendall(final_data)
+
+            print(f"[Python] 数据发送成功 (序号: {seq_no})")
             return True
 
         except Exception as e:
@@ -286,7 +474,7 @@ class GMToolsClient:
         发送登录数据包
 
         Args:
-            account: 账号（已废弃，不使用）
+            account: 账号
             password: 密码
             seq_no: 序号,默认1
 
@@ -316,4 +504,10 @@ class GMToolsClient:
 
     def __del__(self):
         """析构函数"""
-        self.disconnect()
+        # 标记为正在关闭，避免调用回调函数访问已销毁的对象
+        self._is_closing = True
+        try:
+            self.disconnect()
+        except:
+            # 忽略析构过程中的所有异常
+            pass

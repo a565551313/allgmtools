@@ -54,11 +54,11 @@ function 服务客户端类:发送数据(序号,内容,数组转换)
   local 组合数据=序号..fgf..内容..fgf..获取账号
 
   -- 【调试】打印原始数据
+  print("==========LUA GM工具数据发送 ==========")
   print("【Lua】原始数据: " .. 组合数据)
-  print("【Lua】数据长度: " .. string.len(组合数据))
+  print("【Lua】原始数据长度: " .. string.len(组合数据))
   print("【Lua】序号: " .. 序号)
   print("【Lua】内容: " .. tostring(内容))
-  print("【Lua】账号: " .. 获取账号)
   print("【Lua】分隔符 fgf: '" .. fgf .. "'")
 
   self:发送(jm(组合数据))

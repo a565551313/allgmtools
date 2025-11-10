@@ -12,7 +12,6 @@ GM_PASSWORD = "123456"
 
 # 协议配置
 SEPARATOR = "12345*-*12345"
-PACKET_HEADER = b"\x78\x01\x80\xcb"  # 服务端需要这个标头
 
 # 默认序号（登录序号为1）
 LOGIN_SEQ_NO = 1

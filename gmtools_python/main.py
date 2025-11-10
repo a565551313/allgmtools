@@ -21,6 +21,7 @@ from PyQt6.QtGui import QPalette
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from network.client import GMToolsClient
 from ui.login_window import LoginWindow
+from ui.main_window import MainWindow
 
 
 class GMToolsApp:

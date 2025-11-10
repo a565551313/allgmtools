@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cat:*)",
+      "Bash(python:*)",
+      "SlashCommand(/superpowers:brainstorm)",
+      "Bash(python3 -c:*)",
+      "Bash(git log:*)",
+      "Bash(find:*)",
+      "Bash(timeout 5 python:*)",
+      "Bash(timeout:*)",
+      "Bash(jobs:*)",
+      "Bash(tree:*)",
+      "Bash(python3:*)",
+      "Bash(tee:*)",
+      "Bash(echo:*)",
+      "Bash(xargs:*)",
+      "Skill(superpowers:writing-plans)",
+      "Skill(superpowers:executing-plans)",
+      "Bash(pytest:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

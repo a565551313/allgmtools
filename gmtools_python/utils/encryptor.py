@@ -10,7 +10,7 @@ class GMToolsEncryptor:
     """GMTools加密解密工具类"""
 
     # 自定义字符替换表（来自Main.lua第29行）
-    _BASE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/*=.,'
+    _BASE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/*=.，'
 
     # 加密映射表（来自Main.lua第30行）
     _ENCRYPT_MAP = {
@@ -33,12 +33,10 @@ class GMToolsEncryptor:
         """
         标准Base64编码
         对应Lua的encodeBase641函数
-        注意：去掉填充符'='以匹配LUA版本
         注意：使用GBK编码以匹配LUA版本
         """
         encoded = base64.b64encode(data.encode('gbk')).decode('ascii')
-        # 去掉Base64填充符，与LUA版本保持一致
-        return encoded.rstrip('=')
+        return encoded
 
     @classmethod
     def decode_base64(cls, data: str) -> str:
