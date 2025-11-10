@@ -8,12 +8,8 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QLabel,
-    QLineEdit,
-    QPushButton,
-    QFrame,
     QApplication,
     QMessageBox,
-    QGroupBox,
 )
 from PyQt6.QtCore import Qt, QTimer, QObject, pyqtSignal, QPropertyAnimation, QEasingCurve
 from PyQt6.QtGui import QFont
@@ -209,8 +205,6 @@ class LoginWindow(QWidget):
             QMessageBox.warning(self, "提示", "客户端未初始化！")
             return
 
-        self.connect_btn.setEnabled(False)
-        self.connect_btn.setText("连接中...")
         self.update_status("连接中...", "info")
 
         import threading
@@ -232,8 +226,6 @@ class LoginWindow(QWidget):
         """连接成功"""
         # 检查UI对象是否仍然有效
         try:
-            if self.connect_btn:
-                self.connect_btn.setText("已连接")
             if self.login_btn:
                 self.login_btn.setEnabled(True)
             self.update_status("● 已连接", "success")
@@ -253,15 +245,12 @@ class LoginWindow(QWidget):
                 self.update_status(f"● 连接失败，{retry_delay//1000}秒后自动重试...", "error")
                 QTimer.singleShot(retry_delay, self.auto_connect)
             else:
-                # 达到最大重试次数，允许手动重试
-                if self.connect_btn:
-                    self.connect_btn.setEnabled(True)
-                    self.connect_btn.setText("连接服务器")
+                # 达到最大重试次数
                 if self.login_btn:
                     self.login_btn.setEnabled(False)
-                self.update_status("● 连接失败，请手动重试", "error")
+                self.update_status("● 连接失败，请检查网络设置", "error")
                 # QMessageBox需要窗口存在才能显示
-                QMessageBox.warning(self, "连接失败", "无法连接到服务器！\n\n已自动重试3次\n\n请检查：\n1. 服务器是否启动\n2. 地址和端口是否正确\n\n然后点击'连接服务器'按钮手动重试")
+                QMessageBox.warning(self, "连接失败", "无法连接到服务器！\n\n已自动重试3次\n\n请检查：\n1. 服务器是否启动\n2. 地址和端口是否正确")
         except RuntimeError as e:
             # 忽略"已删除的C++对象"错误
             pass
@@ -270,9 +259,6 @@ class LoginWindow(QWidget):
         """断开连接"""
         # 检查UI对象是否仍然有效，避免在对象销毁后访问
         try:
-            if self.connect_btn:
-                self.connect_btn.setEnabled(True)
-                self.connect_btn.setText("连接服务器")
             if self.login_btn:
                 self.login_btn.setEnabled(False)
             self.update_status("● 未连接", "error")
@@ -329,7 +315,7 @@ class LoginWindow(QWidget):
         # 重新显示登录窗口
         self.show()
         self.account_input.setText("")
-        self.password_edit.setText("")
+        self.password_input.setText("")
 
     def on_receive_data(self, data: dict):
         """接收数据"""
@@ -398,7 +384,7 @@ class LoginWindow(QWidget):
             return
 
         account = self.account_input.text().strip()
-        password = self.password_edit.text().strip()
+        password = self.password_input.text().strip()
 
         if not account or not password:
             QMessageBox.warning(self, "提示", "请输入账号和密码！")
