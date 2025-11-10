@@ -69,182 +69,115 @@ class LoginWindow(QWidget):
 
     def init_ui(self):
         """初始化用户界面"""
+        from .theme import DiscordTheme
         from .custom_title_bar import CustomTitleBar
+        from .icon_input import IconInput
+        from .password_input import PasswordInput
+        from .animated_button import AnimatedButton
+        from .custom_checkbox import CustomCheckbox
+
+        # Set main background
+        self.setStyleSheet(f"""
+            QWidget {{
+                background-color: {DiscordTheme.BACKGROUND_PRIMARY};
+                color: {DiscordTheme.TEXT_NORMAL};
+            }}
+        """)
 
         # ========== 主布局 ==========
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # Add custom title bar
+        # Custom title bar
         self.title_bar = CustomTitleBar("GMTools - 登录")
         self.title_bar.minimizeClicked.connect(self.showMinimized)
         self.title_bar.closeClicked.connect(self.close)
         main_layout.addWidget(self.title_bar)
 
-        # ========== 登录信息组 ==========
-        login_group = QGroupBox("登录信息")
-        login_group.setFont(QFont("Microsoft YaHei", 9, QFont.Weight.Bold))
-        login_group.setStyleSheet("""
-            QGroupBox {
-                border: 2px solid #D5DBDB;
-                border-radius: 8px;
-                margin-top: 10px;
-                padding-top: 15px;
-                background-color: white;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                left: 15px;
-                padding: 0 5px;
-                color: #34495E;
-            }
+        # Content container with rounded bottom corners
+        content_widget = QWidget()
+        content_widget.setStyleSheet(f"""
+            QWidget {{
+                background-color: {DiscordTheme.BACKGROUND_PRIMARY};
+                border-bottom-left-radius: 12px;
+                border-bottom-right-radius: 12px;
+            }}
         """)
-        
-        login_layout = QVBoxLayout(login_group)
-        login_layout.setContentsMargins(15, 15, 15, 15)
-        login_layout.setSpacing(10)
+        content_layout = QVBoxLayout(content_widget)
+        content_layout.setContentsMargins(40, 40, 40, 40)
+        content_layout.setSpacing(20)
 
-        # 账号行
-        username_layout = QHBoxLayout()
-        username_layout.setSpacing(10)
+        # Welcome labels
+        welcome_label = QLabel("欢迎回来！")
+        welcome_label.setFont(QFont("Microsoft YaHei", 18, QFont.Weight.Bold))
+        welcome_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        welcome_label.setStyleSheet(f"color: {DiscordTheme.TEXT_NORMAL};")
+        content_layout.addWidget(welcome_label)
 
-        username_label = QLabel("账号:")
-        username_label.setFont(QFont("Microsoft YaHei", 9))
-        username_label.setFixedWidth(80)
+        subtitle_label = QLabel("很高兴再次见到您！")
+        subtitle_label.setFont(QFont("Microsoft YaHei", 10))
+        subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        subtitle_label.setStyleSheet(f"color: {DiscordTheme.TEXT_MUTED};")
+        content_layout.addWidget(subtitle_label)
 
-        self.account_input = QLineEdit(GM_ACCOUNT)
-        self.account_input.setPlaceholderText("请输入账号")
-        self.account_input.setFont(QFont("Microsoft YaHei", 9))
-        self.account_input.setFixedHeight(32)
-        self.account_input.setStyleSheet("""
-            QLineEdit {
-                background-color: white;
-                border: 2px solid #BDC3C7;
-                border-radius: 4px;
-                padding: 5px 10px;
-                color: #2C3E50;
-            }
-            QLineEdit:focus {
-                border: 2px solid #3498DB;
-            }
-        """)
+        # Spacer
+        content_layout.addSpacing(10)
 
-        username_layout.addWidget(username_label)
-        username_layout.addWidget(self.account_input)
-        login_layout.addLayout(username_layout)
+        # Input fields
+        self.account_input = IconInput("👤", "输入账号...")
+        self.account_input.setText(GM_ACCOUNT)
+        content_layout.addWidget(self.account_input)
 
-        # 密码行
-        password_layout = QHBoxLayout()
-        password_layout.setSpacing(10)
+        self.password_input = PasswordInput("🔒", "请输入密码")
+        self.password_input.setText(GM_PASSWORD)
+        content_layout.addWidget(self.password_input)
 
-        password_label = QLabel("密码:")
-        password_label.setFont(QFont("Microsoft YaHei", 9))
-        password_label.setFixedWidth(80)
+        # Spacer
+        content_layout.addSpacing(5)
 
-        self.password_edit = QLineEdit(GM_PASSWORD)
-        self.password_edit.setPlaceholderText("请输入密码")
-        self.password_edit.setEchoMode(QLineEdit.EchoMode.Password)
-        self.password_edit.setFont(QFont("Microsoft YaHei", 9))
-        self.password_edit.setFixedHeight(32)
-        self.password_edit.setStyleSheet("""
-            QLineEdit {
-                background-color: white;
-                border: 2px solid #BDC3C7;
-                border-radius: 4px;
-                padding: 5px 10px;
-                color: #2C3E50;
-            }
-            QLineEdit:focus {
-                border: 2px solid #3498DB;
-            }
-        """)
-        self.password_edit.returnPressed.connect(self.login)
+        # Checkboxes
+        checkbox_layout = QHBoxLayout()
+        checkbox_layout.setSpacing(20)
+        checkbox_layout.addStretch()
 
-        password_layout.addWidget(password_label)
-        password_layout.addWidget(self.password_edit)
-        login_layout.addLayout(password_layout)
-        
-        main_layout.addWidget(login_group)
+        self.remember_cb = CustomCheckbox("记住密码")
+        checkbox_layout.addWidget(self.remember_cb)
 
-        # ========== 状态显示 ==========
+        self.auto_login_cb = CustomCheckbox("自动登录")
+        checkbox_layout.addWidget(self.auto_login_cb)
+
+        checkbox_layout.addStretch()
+        content_layout.addLayout(checkbox_layout)
+
+        # Login button
+        self.login_btn = AnimatedButton("登 录", 255, 44)
+        self.login_btn.clicked.connect(self.login)
+        content_layout.addWidget(self.login_btn)
+
+        # Center the button
+        button_container = QHBoxLayout()
+        button_container.addStretch()
+        button_container.addWidget(self.login_btn)
+        button_container.addStretch()
+        content_layout.addLayout(button_container)
+
+        # Status label
         self.status_label = QLabel("● 未连接")
         self.status_label.setFont(QFont("Microsoft YaHei", 9))
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.status_label.setFixedHeight(35)
-        self.status_label.setStyleSheet("""
-            QLabel {
-                background-color: #FADBD8;
-                color: #C0392B;
+        self.status_label.setFixedHeight(30)
+        self.status_label.setStyleSheet(f"""
+            QLabel {{
+                background-color: {DiscordTheme.ERROR};
+                color: {DiscordTheme.TEXT_NORMAL};
                 border-radius: 4px;
-                padding: 8px;
-            }
+                padding: 5px;
+            }}
         """)
-        main_layout.addWidget(self.status_label)
+        content_layout.addWidget(self.status_label)
 
-        # ========== 按钮区域 ==========
-        button_layout = QHBoxLayout()
-        button_layout.setSpacing(15)
-
-        self.connect_btn = QPushButton("连接服务器")
-        self.connect_btn.setFont(QFont("Microsoft YaHei", 10, QFont.Weight.Bold))
-        self.connect_btn.setFixedHeight(45)
-        self.connect_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.connect_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #3498DB;
-                color: white;
-                border: none;
-                border-radius: 6px;
-            }
-            QPushButton:hover {
-                background-color: #2980B9;
-            }
-            QPushButton:pressed {
-                background-color: #21618C;
-            }
-            QPushButton:disabled {
-                background-color: #BDC3C7;
-                color: #7F8C8D;
-            }
-        """)
-        self.connect_btn.clicked.connect(self.connect_to_server)
-        button_layout.addWidget(self.connect_btn)
-
-        self.login_btn = QPushButton("登录系统")
-        self.login_btn.setFont(QFont("Microsoft YaHei", 10, QFont.Weight.Bold))
-        self.login_btn.setFixedHeight(45)
-        self.login_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.login_btn.setEnabled(False)
-        self.login_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #27AE60;
-                color: white;
-                border: none;
-                border-radius: 6px;
-            }
-            QPushButton:hover {
-                background-color: #229954;
-            }
-            QPushButton:pressed {
-                background-color: #1E8449;
-            }
-            QPushButton:disabled {
-                background-color: #BDC3C7;
-                color: #7F8C8D;
-            }
-        """)
-        self.login_btn.clicked.connect(self.login)
-        button_layout.addWidget(self.login_btn)
-
-        main_layout.addLayout(button_layout)
-
-        # ========== 版权信息 ==========
-        copyright_label = QLabel("© 2025 GMTools All Rights Reserved.")
-        copyright_label.setFont(QFont("Microsoft YaHei", 8))
-        copyright_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        copyright_label.setStyleSheet("color: #95A5A6; background-color: transparent;")
-        main_layout.addWidget(copyright_label)
+        main_layout.addWidget(content_widget)
 
     def set_client(self, client):
         """设置网络客户端"""
