@@ -65,12 +65,22 @@ class LoginWindow(QWidget):
 
     def init_ui(self):
         """初始化用户界面"""
-        from .theme import DiscordTheme
-        from .custom_title_bar import CustomTitleBar
-        from .icon_input import IconInput
-        from .password_input import PasswordInput
-        from .animated_button import AnimatedButton
-        from .custom_checkbox import CustomCheckbox
+        # Handle both direct execution and module import
+        try:
+            from .theme import DiscordTheme
+            from .custom_title_bar import CustomTitleBar
+            from .icon_input import IconInput
+            from .password_input import PasswordInput
+            from .animated_button import AnimatedButton
+            from .custom_checkbox import CustomCheckbox
+        except ImportError:
+            # Running as script
+            from theme import DiscordTheme
+            from custom_title_bar import CustomTitleBar
+            from icon_input import IconInput
+            from password_input import PasswordInput
+            from animated_button import AnimatedButton
+            from custom_checkbox import CustomCheckbox
 
         # Set main background
         self.setStyleSheet(f"""
@@ -417,7 +427,12 @@ class LoginWindow(QWidget):
     def update_status(self, text: str, status_type: str = "info"):
         """更新状态显示"""
         try:
-            from .theme import DiscordTheme
+            # Handle both direct execution and module import
+            try:
+                from .theme import DiscordTheme
+            except ImportError:
+                from theme import DiscordTheme
+
             if not self.status_label:
                 return
 
