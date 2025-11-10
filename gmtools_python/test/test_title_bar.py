@@ -13,3 +13,11 @@ def test_frameless_window_initialized():
     window = LoginWindow()
     assert window.windowFlags() & Qt.WindowType.FramelessWindowHint
     assert window.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
+def test_title_bar_renders():
+    app = QApplication([])
+    from ui.custom_title_bar import CustomTitleBar
+    bar = CustomTitleBar("GMTools - 登录")
+    assert bar.title_label.text() == "GMTools - 登录"
+    assert hasattr(bar, 'minimize_btn')
+    assert hasattr(bar, 'close_btn')
