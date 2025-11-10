@@ -227,7 +227,7 @@ class LoginWindow(QWidget):
         # 检查UI对象是否仍然有效
         try:
             if self.login_btn:
-                self.login_btn.setEnabled(True)
+                self.login_btn.set_loading(False)
             self.update_status("● 已连接", "success")
         except RuntimeError as e:
             # 忽略"已删除的C++对象"错误
@@ -247,7 +247,7 @@ class LoginWindow(QWidget):
             else:
                 # 达到最大重试次数
                 if self.login_btn:
-                    self.login_btn.setEnabled(False)
+                    self.login_btn.set_loading(False)
                 self.update_status("● 连接失败，请检查网络设置", "error")
                 # QMessageBox需要窗口存在才能显示
                 QMessageBox.warning(self, "连接失败", "无法连接到服务器！\n\n已自动重试3次\n\n请检查：\n1. 服务器是否启动\n2. 地址和端口是否正确")
@@ -260,7 +260,7 @@ class LoginWindow(QWidget):
         # 检查UI对象是否仍然有效，避免在对象销毁后访问
         try:
             if self.login_btn:
-                self.login_btn.setEnabled(False)
+                self.login_btn.set_loading(False)
             self.update_status("● 未连接", "error")
         except RuntimeError as e:
             # 忽略"已删除的C++对象"错误，这是正常现象
@@ -390,8 +390,7 @@ class LoginWindow(QWidget):
             QMessageBox.warning(self, "提示", "请输入账号和密码！")
             return
 
-        self.login_btn.setEnabled(False)
-        self.login_btn.setText("登录中...")
+        self.login_btn.set_loading(True)
         self.update_status("正在登录...", "info")
 
         try:
@@ -408,8 +407,7 @@ class LoginWindow(QWidget):
         """重置登录按钮"""
         try:
             if self.login_btn:
-                self.login_btn.setEnabled(True)
-                self.login_btn.setText("登录系统")
+                self.login_btn.set_loading(False)
             if hasattr(self, 'client') and self.client and self.client.connected:
                 self.update_status("● 已连接", "success")
         except RuntimeError as e:
