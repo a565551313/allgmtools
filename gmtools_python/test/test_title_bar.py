@@ -21,3 +21,10 @@ def test_title_bar_renders():
     assert bar.title_label.text() == "GMTools - 登录"
     assert hasattr(bar, 'minimize_btn')
     assert hasattr(bar, 'close_btn')
+
+def test_login_window_has_title_bar():
+    app = QApplication([])
+    from ui.login_window import LoginWindow
+    window = LoginWindow()
+    # Check if title bar is added to layout
+    assert window.title_bar is not None

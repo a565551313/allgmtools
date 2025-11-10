@@ -62,36 +62,18 @@ class LoginWindow(QWidget):
 
     def init_ui(self):
         """初始化用户界面"""
-        # 设置窗口属性
-        self.setWindowTitle("梦江南超级GM工具")
-        self.setFixedSize(450, 380)  # 减少高度，因为删除了服务器信息组
-
-        # 设置窗口背景色
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #F5F6FA;
-            }
-        """)
+        from .custom_title_bar import CustomTitleBar
 
         # ========== 主布局 ==========
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(30, 30, 30, 30)
-        main_layout.setSpacing(15)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
 
-        # ========== 标题 ==========
-        title_label = QLabel("GMTools 登录")
-        title_label.setFont(QFont("Microsoft YaHei", 14, QFont.Weight.Bold))
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title_label.setFixedHeight(50)
-        title_label.setStyleSheet("""
-            QLabel {
-                color: #2C3E50;
-                background-color: white;
-                border-radius: 8px;
-                padding: 15px;
-            }
-        """)
-        main_layout.addWidget(title_label)
+        # Add custom title bar
+        self.title_bar = CustomTitleBar("GMTools - 登录")
+        self.title_bar.minimizeClicked.connect(self.showMinimized)
+        self.title_bar.closeClicked.connect(self.close)
+        main_layout.addWidget(self.title_bar)
 
         # ========== 登录信息组 ==========
         login_group = QGroupBox("登录信息")
