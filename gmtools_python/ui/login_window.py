@@ -432,15 +432,15 @@ class LoginWindow(QWidget):
 
     def update_status(self, text: str, status_type: str = "info"):
         """更新状态显示"""
-        # 检查UI对象是否仍然有效
         try:
+            from .theme import DiscordTheme
             if not self.status_label:
                 return
 
             styles = {
-                "success": "background-color: #D5F4E6; color: #27AE60;",
-                "error": "background-color: #FADBD8; color: #C0392B;",
-                "info": "background-color: #FCF3CF; color: #F39C12;",
+                "success": f"background-color: {DiscordTheme.SUCCESS}; color: {DiscordTheme.TEXT_NORMAL};",
+                "error": f"background-color: {DiscordTheme.ERROR}; color: {DiscordTheme.TEXT_NORMAL};",
+                "info": f"background-color: {DiscordTheme.ACCENT}; color: {DiscordTheme.TEXT_NORMAL};",
             }
 
             self.status_label.setText(text)
@@ -448,7 +448,7 @@ class LoginWindow(QWidget):
                 QLabel {{
                     {styles.get(status_type, styles['info'])}
                     border-radius: 4px;
-                    padding: 8px;
+                    padding: 5px;
                 }}
             """)
         except RuntimeError as e:
