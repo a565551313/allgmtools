@@ -69,7 +69,46 @@ class CustomAffixModule(BaseModule):
             combo = QComboBox()
             combo.setEditable(True)
             combo.setMinimumWidth(100)
+            combo.setMinimumHeight(28)
             combo.setPlaceholderText(f"选择{slot}")
+            combo.setStyleSheet("""
+                QComboBox {
+                    background-color: #202225;
+                    color: white;
+                    border: 1px solid #202225;
+                    border-radius: 4px;
+                    padding: 2px 6px;
+                }
+                QComboBox:focus {
+                    border: 1px solid #5865F2;
+                }
+                QComboBox QLineEdit {
+                    background-color: transparent;
+                    color: white;
+                    border: none;
+                    padding: 0;
+                }
+                QComboBox::down-arrow {
+                    width: 12px;
+                    height: 12px;
+                    image: none;
+                    border-left: 4px solid #72767D;
+                    border-bottom: 4px solid #72767D;
+                    margin-right: 4px;
+                }
+                QComboBox::drop-down {
+                    border: none;
+                    width: 20px;
+                    background-color: transparent;
+                }
+                QComboBox QAbstractItemView {
+                    background-color: #202225;
+                    color: white;
+                    border: 1px solid #5865F2;
+                    selection-background-color: #5865F2;
+                    selection-color: white;
+                }
+            """)
             self.equip_slot_combos[slot] = combo
 
             affix_select_layout.addWidget(label, row, col * 2)

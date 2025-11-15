@@ -1,221 +1,658 @@
 """
-GMTools登录界面
-使用PyQt6实现
+GMTools登录界面 - Discord风格优化版
+使用PyQt6实现，增强安全性和用户体验
 """
 
 from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
-    QLabel,
+    QLineEdit,
+    QPushButton,
+    QCheckBox,
     QApplication,
     QMessageBox,
+    QFrame,
+    QLabel,
+    QGraphicsOpacityEffect,
 )
-from PyQt6.QtCore import Qt, QTimer, QObject, pyqtSignal, QPropertyAnimation, QEasingCurve
-from PyQt6.QtGui import QFont
+from PyQt6.QtCore import (
+    Qt, 
+    QTimer, 
+    QObject, 
+    pyqtSignal, 
+    QPoint,
+    QPropertyAnimation,
+    QEasingCurve,
+    QSettings,
+    QParallelAnimationGroup,
+    pyqtProperty,
+)
+from PyQt6.QtGui import QFont, QPalette, QColor
 import sys
 import os
+import hashlib
+import json
+import logging
+from datetime import datetime
+from typing import Optional, Dict, Any
+
+# 配置日志
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 # 添加项目根目录到Python路径
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/..')
 
 # 导入配置
-from config.settings import GM_ACCOUNT, GM_PASSWORD
+try:
+    from config.settings import GM_ACCOUNT, GM_PASSWORD
+except ImportError:
+    GM_ACCOUNT = ""
+    GM_PASSWORD = ""
+    logger.warning("无法导入默认配置，使用空值")
+
+
+class StyleManager:
+    """样式管理器 - Discord风格"""
+    
+    # Discord 配色方案
+    COLORS = {
+        'background_primary': '#2f3136',
+        'background_secondary': '#36393f', 
+        'background_tertiary': '#202225',
+        'background_modifier_hover': '#40444b',
+        'background_modifier_selected': '#4f545c',
+        'accent': '#5865F2',
+        'accent_hover': '#4752C4',
+        'accent_active': '#3c45a5',
+        'text_normal': '#dcddde',
+        'text_muted': '#72767d',
+        'text_link': '#00b0f4',
+        'interactive_normal': '#b9bbbe',
+        'interactive_hover': '#dcddde',
+        'interactive_active': '#ffffff',
+        'interactive_muted': '#4f545c',
+        'error': '#ed4245',
+        'success': '#3ba55c',
+        'warning': '#faa61a',
+        'info': '#5865F2',
+    }
+    
+    @classmethod
+    def get_input_style(cls) -> str:
+        """获取输入框样式"""
+        return f"""
+            QFrame {{
+                background-color: {cls.COLORS['background_tertiary']};
+                border: 2px solid transparent;
+                border-radius: 4px;
+            }}
+            QFrame:focus {{
+                border: 2px solid {cls.COLORS['accent']};
+            }}
+        """
+    
+    @classmethod
+    def get_button_style(cls, style_type: str = 'primary') -> str:
+        """获取按钮样式"""
+        if style_type == 'primary':
+            return f"""
+                QPushButton {{
+                    background-color: {cls.COLORS['accent']};
+                    color: white;
+                    border: none;
+                    border-radius: 4px;
+                    font-weight: bold;
+                }}
+                QPushButton:hover {{
+                    background-color: {cls.COLORS['accent_hover']};
+                }}
+                QPushButton:pressed {{
+                    background-color: {cls.COLORS['accent_active']};
+                }}
+                QPushButton:disabled {{
+                    background-color: {cls.COLORS['interactive_muted']};
+                    color: {cls.COLORS['text_muted']};
+                }}
+            """
+        elif style_type == 'secondary':
+            return f"""
+                QPushButton {{
+                    background-color: {cls.COLORS['background_modifier_selected']};
+                    color: {cls.COLORS['text_normal']};
+                    border: none;
+                    border-radius: 4px;
+                }}
+                QPushButton:hover {{
+                    background-color: {cls.COLORS['background_modifier_hover']};
+                    color: {cls.COLORS['interactive_hover']};
+                }}
+            """
+        elif style_type == 'danger':
+            return f"""
+                QPushButton {{
+                    background-color: transparent;
+                    color: {cls.COLORS['interactive_normal']};
+                    border: none;
+                    border-radius: 4px;
+                }}
+                QPushButton:hover {{
+                    background-color: {cls.COLORS['error']};
+                    color: white;
+                }}
+            """
+    
+    @classmethod
+    def get_checkbox_style(cls) -> str:
+        """获取复选框样式"""
+        return f"""
+            QCheckBox {{
+                color: {cls.COLORS['interactive_normal']};
+                spacing: 8px;
+            }}
+            QCheckBox::indicator {{
+                width: 18px;
+                height: 18px;
+            }}
+            QCheckBox::indicator:unchecked {{
+                border: 2px solid {cls.COLORS['interactive_muted']};
+                border-radius: 4px;
+                background-color: {cls.COLORS['background_tertiary']};
+            }}
+            QCheckBox::indicator:unchecked:hover {{
+                border: 2px solid {cls.COLORS['interactive_normal']};
+            }}
+            QCheckBox::indicator:checked {{
+                border: none;
+                border-radius: 4px;
+                background-color: {cls.COLORS['accent']};
+                image: url(checkmark.png);
+            }}
+            QCheckBox::indicator:checked:hover {{
+                background-color: {cls.COLORS['accent_hover']};
+            }}
+        """
+
+
+class SecurityManager:
+    """安全管理器 - 处理密码加密和存储"""
+    
+    def __init__(self):
+        self.settings = QSettings('GMTools', 'LoginSettings')
+        
+    def encrypt_password(self, password: str) -> str:
+        """密码加密（简单示例，实际应使用更安全的方法）"""
+        salt = "GMTools_2024_Salt"
+        return hashlib.sha256((password + salt).encode()).hexdigest()
+    
+    def save_credentials(self, account: str, password: str, remember: bool, auto_login: bool):
+        """保存登录凭证"""
+        self.settings.setValue('account', account if remember else '')
+        self.settings.setValue('password', self.encrypt_password(password) if remember else '')
+        self.settings.setValue('remember_password', remember)
+        self.settings.setValue('auto_login', auto_login)
+        self.settings.setValue('last_login', datetime.now().isoformat())
+    
+    def load_credentials(self) -> Dict[str, Any]:
+        """加载登录凭证"""
+        return {
+            'account': self.settings.value('account', GM_ACCOUNT),
+            'password_hash': self.settings.value('password', ''),
+            'remember_password': self.settings.value('remember_password', False, type=bool),
+            'auto_login': self.settings.value('auto_login', False, type=bool),
+            'last_login': self.settings.value('last_login', '')
+        }
+    
+    def clear_credentials(self):
+        """清除保存的凭证"""
+        self.settings.clear()
+
+
+class AnimatedButton(QPushButton):
+    """带动画效果的按钮"""
+    
+    def __init__(self, text: str, parent=None):
+        super().__init__(text, parent)
+        self.animation = None
+        self._progress = 0
+        
+    @pyqtProperty(float)
+    def progress(self):
+        return self._progress
+    
+    @progress.setter
+    def progress(self, value):
+        self._progress = value
+        self.update()
+        
+    def start_loading_animation(self):
+        """开始加载动画"""
+        if self.animation:
+            self.animation.stop()
+            
+        self.animation = QPropertyAnimation(self, b"progress")
+        self.animation.setDuration(1000)
+        self.animation.setStartValue(0)
+        self.animation.setEndValue(100)
+        self.animation.setLoopCount(-1)  # 无限循环
+        self.animation.start()
+    
+    def stop_loading_animation(self):
+        """停止加载动画"""
+        if self.animation:
+            self.animation.stop()
+            self.animation = None
+            self._progress = 0
+            self.update()
 
 
 class DataHandler(QObject):
     """数据处理信号器"""
-    show_message = pyqtSignal(str, str, int)  # title, message, message_type (0=info, 1=warning)
-    login_success = pyqtSignal()  # 登录成功信号
+    show_message = pyqtSignal(str, str, int)  # title, message, message_type
+    login_success = pyqtSignal()
+    login_failed = pyqtSignal(str)  # error_message
+    connection_status_changed = pyqtSignal(bool)  # connected
 
     def __init__(self, parent=None):
         super().__init__(parent)
 
 
 class LoginWindow(QWidget):
-    """GMTools登录窗口"""
+    """GMTools登录窗口 - Discord风格优化版"""
+    
+    connect_success = pyqtSignal()
+    connect_failed = pyqtSignal()
+    disconnect_signal = pyqtSignal()
+    error_signal = pyqtSignal(object)
+    receive_signal = pyqtSignal(dict)
 
     def __init__(self):
         """初始化登录窗口"""
         super().__init__()
-
-        # Set window to frameless with rounded corners
-        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-        self.setFixedSize(426, 326)
-
+        
+        # 基础属性
         self.client = None
-        self.main_window = None  # 主窗口引用
+        self.main_window = None
         self.auto_retry_count = 0
         self.max_auto_retry = 3
-
-        # Fade in animation
-        self.fade_in_animation = QPropertyAnimation(self, b"windowOpacity")
-        self.fade_in_animation.setDuration(500)
-        self.fade_in_animation.setStartValue(0.0)
-        self.fade_in_animation.setEndValue(1.0)
-        self.fade_in_animation.setEasingCurve(QEasingCurve.Type.InOutQuad)
-
+        self.dragging = False
+        self.drag_position = QPoint()
+        
+        # 管理器
+        self.style_manager = StyleManager()
+        self.security_manager = SecurityManager()
+        
+        # 动画组
+        self.animation_group = QParallelAnimationGroup()
+        
         # 创建数据处理信号器
         self.data_handler = DataHandler()
         self.data_handler.show_message.connect(self._show_message_box)
-        self.data_handler.login_success.connect(self.open_main_window)
-
+        self.data_handler.login_success.connect(self.on_login_success)
+        self.data_handler.login_failed.connect(self.on_login_failed)
+        self.data_handler.connection_status_changed.connect(self.on_connection_status_changed)
+        
+        self.connect_success.connect(self.on_connect_success)
+        self.connect_failed.connect(self.on_connect_failed)
+        self.disconnect_signal.connect(self.on_disconnect)
+        self.error_signal.connect(self.on_error)
+        self.receive_signal.connect(self.on_receive_data)
+        
+        # 初始化UI
         self.init_ui()
+        
+        # 加载保存的凭证
+        self.load_saved_credentials()
+        
+        # 设置窗口透明度动画
+        self.setup_fade_animation()
+
+    def setup_fade_animation(self):
+        """设置淡入动画"""
+        self.opacity_effect = QGraphicsOpacityEffect()
+        self.setGraphicsEffect(self.opacity_effect)
+        
+        self.fade_animation = QPropertyAnimation(self.opacity_effect, b"opacity")
+        self.fade_animation.setDuration(500)
+        self.fade_animation.setStartValue(0)
+        self.fade_animation.setEndValue(1)
+        self.fade_animation.setEasingCurve(QEasingCurve.Type.InOutQuad)
+        self.fade_animation.start()
+
+    def load_saved_credentials(self):
+        """加载保存的登录凭证"""
+        credentials = self.security_manager.load_credentials()
+        
+        if credentials['account']:
+            self.account_input.setText(credentials['account'])
+            
+        if credentials['remember_password']:
+            self.remember_pwd_cb.setChecked(True)
+            # 注意：出于安全考虑，不直接恢复密码
+            self.password_edit.setPlaceholderText("已保存密码")
+            
+        if credentials['auto_login']:
+            self.auto_login_cb.setChecked(True)
+
+    def mousePressEvent(self, event):
+        """鼠标按下事件 - 窗口拖拽"""
+        if event.button() == Qt.MouseButton.LeftButton:
+            # 只在标题栏区域允许拖拽
+            if event.position().y() < 40:
+                self.dragging = True
+                self.drag_position = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
+                event.accept()
+
+    def mouseMoveEvent(self, event):
+        """鼠标移动事件 - 窗口拖拽"""
+        if self.dragging and event.buttons() == Qt.MouseButton.LeftButton:
+            self.move(event.globalPosition().toPoint() - self.drag_position)
+            event.accept()
+
+    def mouseReleaseEvent(self, event):
+        """鼠标释放事件 - 窗口拖拽"""
+        self.dragging = False
+        event.accept()
 
     def init_ui(self):
         """初始化用户界面"""
-        # Handle both direct execution and module import
-        try:
-            from .theme import DiscordTheme
-            from .custom_title_bar import CustomTitleBar
-            from .icon_input import IconInput
-            from .password_input import PasswordInput
-            from .animated_button import AnimatedButton
-            from .custom_checkbox import CustomCheckbox
-        except ImportError:
-            # Running as script
-            from theme import DiscordTheme
-            from custom_title_bar import CustomTitleBar
-            from icon_input import IconInput
-            from password_input import PasswordInput
-            from animated_button import AnimatedButton
-            from custom_checkbox import CustomCheckbox
+        # 设置窗口属性
+        self.setWindowTitle("梦江南超级GM工具 - 登录")
+        self.setFixedSize(430, 350)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
 
-        # Set main background
-        self.setStyleSheet(f"""
-            QWidget {{
-                background-color: {DiscordTheme.BACKGROUND_PRIMARY};
-                color: {DiscordTheme.TEXT_NORMAL};
-            }}
-        """)
-
-        # ========== 主布局 ==========
+        # 主布局
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # Custom title bar
-        self.title_bar = CustomTitleBar("GMTools - 登录")
-        self.title_bar.minimizeClicked.connect(self.showMinimized)
-        self.title_bar.closeClicked.connect(self.close)
-        main_layout.addWidget(self.title_bar)
+        # 内容区域
+        content_frame = QFrame()
+        content_frame.setStyleSheet(f"background-color: {StyleManager.COLORS['background_primary']};")
+        content_layout = QVBoxLayout(content_frame)
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content_layout.setSpacing(0)
 
-        # Content container with rounded bottom corners
-        content_widget = QWidget()
-        content_widget.setStyleSheet(f"""
-            QWidget {{
-                background-color: {DiscordTheme.BACKGROUND_PRIMARY};
-                border-bottom-left-radius: 12px;
-                border-bottom-right-radius: 12px;
+        # 标题栏
+        self.create_title_bar(content_layout)
+
+        # 登录表单区域
+        self.create_login_form(content_layout)
+
+        main_layout.addWidget(content_frame)
+
+    def create_title_bar(self, parent_layout):
+        """创建自定义标题栏"""
+        title_bar = QFrame()
+        title_bar.setFixedHeight(50)
+        title_bar.setStyleSheet(f"""
+            QFrame {{
+                background-color: {StyleManager.COLORS['background_tertiary']};
+                border-bottom: 1px solid {StyleManager.COLORS['background_modifier_hover']};
             }}
         """)
-        content_layout = QVBoxLayout(content_widget)
-        content_layout.setContentsMargins(40, 40, 40, 40)
-        content_layout.setSpacing(20)
+        
+        title_layout = QHBoxLayout(title_bar)
+        title_layout.setContentsMargins(10, 0, 5, 0)
+        
+        # Logo和标题
+        title_label = QLabel("🎮 GMTools - 登录")
+        title_label.setFont(QFont("Microsoft YaHei UI", 11, QFont.Weight.Bold))
+        title_label.setStyleSheet(f"color: {StyleManager.COLORS['text_normal']};")
+        title_layout.addWidget(title_label)
+        
+        title_layout.addStretch()
+        
+        # 控制按钮
+        self.create_control_buttons(title_layout)
+        
+        parent_layout.addWidget(title_bar)
 
-        # Welcome labels
-        welcome_label = QLabel("欢迎回来！")
-        welcome_label.setFont(QFont("Microsoft YaHei", 18, QFont.Weight.Bold))
-        welcome_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        welcome_label.setStyleSheet(f"color: {DiscordTheme.TEXT_NORMAL};")
-        content_layout.addWidget(welcome_label)
-
-        subtitle_label = QLabel("很高兴再次见到您！")
-        subtitle_label.setFont(QFont("Microsoft YaHei", 10))
-        subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        subtitle_label.setStyleSheet(f"color: {DiscordTheme.TEXT_MUTED};")
-        content_layout.addWidget(subtitle_label)
-
-        # Spacer
-        content_layout.addSpacing(10)
-
-        # Input fields
-        self.account_input = IconInput("👤", "输入账号...")
-        self.account_input.setText(GM_ACCOUNT)
-        content_layout.addWidget(self.account_input)
-
-        self.password_input = PasswordInput("🔒", "请输入密码")
-        self.password_input.setText(GM_PASSWORD)
-        content_layout.addWidget(self.password_input)
-
-        # Spacer
-        content_layout.addSpacing(5)
-
-        # Checkboxes
-        checkbox_layout = QHBoxLayout()
-        checkbox_layout.setSpacing(20)
-        checkbox_layout.addStretch()
-
-        self.remember_cb = CustomCheckbox("记住密码")
-        checkbox_layout.addWidget(self.remember_cb)
-
-        self.auto_login_cb = CustomCheckbox("自动登录")
-        checkbox_layout.addWidget(self.auto_login_cb)
-
-        checkbox_layout.addStretch()
-        content_layout.addLayout(checkbox_layout)
-
-        # Login button
-        self.login_btn = AnimatedButton("登 录", 255, 44)
-        self.login_btn.clicked.connect(self.login)
-        content_layout.addWidget(self.login_btn)
-
-        # Center the button
-        button_container = QHBoxLayout()
-        button_container.addStretch()
-        button_container.addWidget(self.login_btn)
-        button_container.addStretch()
-        content_layout.addLayout(button_container)
-
-        # Status label
-        self.status_label = QLabel("● 未连接")
-        self.status_label.setFont(QFont("Microsoft YaHei", 9))
-        self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.status_label.setFixedHeight(30)
-        self.status_label.setStyleSheet(f"""
-            QLabel {{
-                background-color: {DiscordTheme.ERROR};
-                color: {DiscordTheme.TEXT_NORMAL};
+    def create_control_buttons(self, parent_layout):
+        """创建窗口控制按钮"""
+        # 最小化按钮
+        minimize_btn = QPushButton("—")
+        minimize_btn.setFixedSize(30, 30)
+        minimize_btn.setFont(QFont("Segoe UI", 12))
+        minimize_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        minimize_btn.setStyleSheet("""
+            QPushButton {
+                background-color: transparent;
+                color: #b9bbbe;
+                border: none;
                 border-radius: 4px;
-                padding: 5px;
+            }
+            QPushButton:hover {
+                background-color: #40444b;
+                color: #ffffff;
+            }
+        """)
+        minimize_btn.clicked.connect(self.showMinimized)
+        parent_layout.addWidget(minimize_btn)
+
+        # 关闭按钮
+        close_btn = QPushButton("×")
+        close_btn.setFixedSize(30, 30)
+        close_btn.setFont(QFont("Segoe UI", 16))
+        close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        close_btn.setStyleSheet(StyleManager.get_button_style('danger'))
+        close_btn.clicked.connect(self.close)
+        parent_layout.addWidget(close_btn)
+
+    def create_login_form(self, parent_layout):
+        """创建登录表单"""
+        # 表单容器
+        form_frame = QFrame()
+        form_frame.setStyleSheet(f"""
+            QFrame {{
+                background-color: {StyleManager.COLORS['background_primary']};
             }}
         """)
-        content_layout.addWidget(self.status_label)
+        form_layout = QVBoxLayout(form_frame)
+        form_layout.setContentsMargins(32, 32, 32, 32)
+        form_layout.setSpacing(18)
 
-        main_layout.addWidget(content_widget)
+
+
+ 
+
+        # 账号输入
+        self.create_account_input(form_layout)
+
+        # 密码输入
+        self.create_password_input(form_layout)
+
+        # 选项
+        self.create_options(form_layout)
+
+        # 登录按钮
+        self.create_login_button(form_layout)
+
+        form_layout.addStretch()
+        parent_layout.addWidget(form_frame)
+
+    def create_account_input(self, parent_layout):
+        """创建账号输入框"""
+        account_container = QFrame()
+        account_container.setFixedHeight(46)
+        account_container.setFixedWidth(350)
+        account_container.setStyleSheet(StyleManager.get_input_style())
+        
+        account_layout = QHBoxLayout(account_container)
+        account_layout.setContentsMargins(12, 0, 12, 0)
+        
+        # 图标
+        account_icon = QLabel("👤")
+        account_icon.setFont(QFont("Segoe UI Emoji", 14))
+        account_layout.addWidget(account_icon)
+        
+        # 输入框
+        self.account_input = QLineEdit(GM_ACCOUNT)
+        self.account_input.setPlaceholderText("请输入您的账号")
+        self.account_input.setFont(QFont("Microsoft YaHei UI", 11))
+        self.account_input.setStyleSheet(f"""
+            QLineEdit {{
+                background-color: transparent;
+                border: none;
+                color: {StyleManager.COLORS['text_normal']};
+            }}
+            QLineEdit::placeholder {{
+                color: {StyleManager.COLORS['text_muted']};
+            }}
+        """)
+        account_layout.addWidget(self.account_input)
+        parent_layout.addWidget(account_container, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+    def create_password_input(self, parent_layout):
+        """创建密码输入框"""
+        password_container = QFrame()
+        password_container.setFixedHeight(46)
+        password_container.setFixedWidth(350)
+        password_container.setStyleSheet(StyleManager.get_input_style())
+        
+        password_layout = QHBoxLayout(password_container)
+        password_layout.setContentsMargins(12, 0, 12, 0)
+        
+        # 图标
+        password_icon = QLabel("🔒")
+        password_icon.setFont(QFont("Segoe UI Emoji", 14))
+        password_layout.addWidget(password_icon)
+        
+        # 输入框
+        self.password_edit = QLineEdit(GM_PASSWORD)
+        self.password_edit.setPlaceholderText("请输入您的密码")
+        self.password_edit.setEchoMode(QLineEdit.EchoMode.Password)
+        self.password_edit.setFont(QFont("Microsoft YaHei UI", 11))
+        self.password_edit.setStyleSheet(f"""
+            QLineEdit {{
+                background-color: transparent;
+                border: none;
+                color: {StyleManager.COLORS['text_normal']};
+            }}
+            QLineEdit::placeholder {{
+                color: {StyleManager.COLORS['text_muted']};
+            }}
+        """)
+        self.password_edit.returnPressed.connect(self.login)
+        password_layout.addWidget(self.password_edit)
+        
+        # 显示/隐藏密码按钮
+        self.toggle_password_btn = QPushButton("👁")
+        self.toggle_password_btn.setFixedSize(24, 24)
+        self.toggle_password_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.toggle_password_btn.setStyleSheet("""
+            QPushButton {
+                background-color: transparent;
+                border: none;
+                color: #72767d;
+            }
+            QPushButton:hover {
+                color: #dcddde;
+            }
+        """)
+        self.toggle_password_btn.clicked.connect(self.toggle_password_visibility)
+        password_layout.addWidget(self.toggle_password_btn)
+        
+        parent_layout.addWidget(password_container, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+    def create_options(self, parent_layout):
+        """创建选项区域"""
+        options_container = QFrame()
+        options_container.setFixedWidth(350)
+        options_container.setStyleSheet("background-color: transparent;")
+        
+        options_layout = QHBoxLayout(options_container)
+        options_layout.setContentsMargins(0, 0, 0, 0)
+        options_layout.setSpacing(12)
+        
+        self.remember_pwd_cb = QCheckBox("记住密码")
+        self.remember_pwd_cb.setFont(QFont("Microsoft YaHei UI", 10))
+        self.remember_pwd_cb.setStyleSheet(StyleManager.get_checkbox_style())
+        options_layout.addWidget(self.remember_pwd_cb)
+        
+        self.auto_login_cb = QCheckBox("自动登录")
+        self.auto_login_cb.setFont(QFont("Microsoft YaHei UI", 10))
+        self.auto_login_cb.setStyleSheet(StyleManager.get_checkbox_style())
+        options_layout.addWidget(self.auto_login_cb)
+        
+        # 状态标签
+        self.status_label = QLabel("")
+        self.status_label.setFont(QFont("Microsoft YaHei UI", 8))
+        self.status_label.setStyleSheet(f"color: {StyleManager.COLORS['text_muted']};")
+        self.status_label.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+        self.status_label.setWordWrap(True)
+        self.status_label.setContentsMargins(0, 0, 0, 0)
+        options_layout.addWidget(self.status_label)
+        
+        parent_layout.addWidget(options_container, alignment=Qt.AlignmentFlag.AlignHCenter)
+        parent_layout.addSpacing(8)
+
+    def create_login_button(self, parent_layout):
+        """创建登录按钮"""
+        self.login_btn = AnimatedButton("登录")
+        self.login_btn.setFont(QFont("Microsoft YaHei UI", 12, QFont.Weight.Bold))
+        self.login_btn.setFixedHeight(44)
+        self.login_btn.setFixedWidth(350)
+        self.login_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.login_btn.setStyleSheet(StyleManager.get_button_style('primary'))
+        self.login_btn.clicked.connect(self.login)
+        parent_layout.addWidget(self.login_btn, alignment=Qt.AlignmentFlag.AlignHCenter)
+        parent_layout.addSpacing(12)
+
+    def toggle_password_visibility(self):
+        """切换密码可见性"""
+        if self.password_edit.echoMode() == QLineEdit.EchoMode.Password:
+            self.password_edit.setEchoMode(QLineEdit.EchoMode.Normal)
+            self.toggle_password_btn.setText("🙈")
+        else:
+            self.password_edit.setEchoMode(QLineEdit.EchoMode.Password)
+            self.toggle_password_btn.setText("👁")
 
     def set_client(self, client):
         """设置网络客户端"""
         self.client = client
         if self.client:
-            self.client.on_connect = self.on_connect_success
-            self.client.on_disconnect = self.on_disconnect
-            # 登录窗口需要on_receive来处理登录消息
-            self.client.on_receive = self.on_receive_data
-            self.client.on_error = self.on_error
+            self.client.on_connect = lambda: self.connect_success.emit()
+            self.client.on_disconnect = lambda: self.disconnect_signal.emit()
+            self.client.on_receive = lambda data: self.receive_signal.emit(data)
+            self.client.on_error = lambda err: self.error_signal.emit(err)
 
     def showEvent(self, event):
-        """窗口显示事件 - 自动连接"""
+        """窗口显示事件"""
         super().showEvent(event)
-        # Start fade in animation
-        self.fade_in_animation.start()
-        # 窗口显示后延迟一点再连接，确保UI完全初始化
-        QTimer.singleShot(500, self.auto_connect)
+        # 自动连接
+        QTimer.singleShot(1000, self.auto_connect)
+        
+        # 检查自动登录
+        if self.auto_login_cb.isChecked() and self.account_input.text():
+            QTimer.singleShot(2000, self.auto_login)
+
+    def auto_login(self):
+        """自动登录"""
+        if self.client and self.client.connected:
+            self.login()
 
     def auto_connect(self):
         """自动连接到服务器"""
         if self.client and not self.client.connected:
             self.connect_to_server()
-        # 连接成功后无需额外操作，等待登录即可
 
     def connect_to_server(self):
         """连接到服务器"""
         if not self.client:
-            QMessageBox.warning(self, "提示", "客户端未初始化！")
+            logger.warning("客户端未初始化")
+            self.update_status("客户端未初始化", 'error')
             return
 
-        self.update_status("连接中...", "info")
+        self.login_btn.setEnabled(False)
+        self.login_btn.setText("连接中...")
+        self.login_btn.start_loading_animation()
+        self.update_status("正在连接服务器...", 'info')
 
         import threading
         thread = threading.Thread(target=self._connect_thread, daemon=True)
@@ -225,244 +662,269 @@ class LoginWindow(QWidget):
         """连接线程"""
         try:
             if self.client.connect():
-                QTimer.singleShot(0, self.on_connect_success)
+                self.connect_success.emit()
             else:
-                QTimer.singleShot(0, self.on_connect_failed)
+                self.connect_failed.emit()
         except Exception as e:
-            QTimer.singleShot(0, lambda: self.on_error(e))
-            QTimer.singleShot(0, self.on_connect_failed)
+            logger.error(f"连接异常: {e}", exc_info=True)
+            self.error_signal.emit(e)
+            self.connect_failed.emit()
 
     def on_connect_success(self):
         """连接成功"""
-        # 检查UI对象是否仍然有效
         try:
             if self.login_btn:
-                self.login_btn.set_loading(False)
-            self.update_status("● 已连接", "success")
-        except RuntimeError as e:
-            # 忽略"已删除的C++对象"错误
+                self.login_btn.stop_loading_animation()
+                self.login_btn.setEnabled(True)
+                self.login_btn.setText("登录")
+                self.update_status("已连接到服务器", 'success')
+                logger.info("成功连接到服务器")
+        except RuntimeError:
             pass
 
     def on_connect_failed(self):
         """连接失败"""
-        # 检查UI对象是否仍然有效
         try:
             self.auto_retry_count += 1
-
-            # 如果还有重试次数，延迟后自动重试
+            
             if self.auto_retry_count < self.max_auto_retry:
-                retry_delay = 2000 * self.auto_retry_count  # 递增延迟：2s, 4s
-                self.update_status(f"● 连接失败，{retry_delay//1000}秒后自动重试...", "error")
+                retry_delay = 2000 * self.auto_retry_count
+                self.update_status(f"连接失败，{retry_delay//1000}秒后重试...", 'warning')
                 QTimer.singleShot(retry_delay, self.auto_connect)
             else:
-                # 达到最大重试次数
                 if self.login_btn:
-                    self.login_btn.set_loading(False)
-                self.update_status("● 连接失败，请检查网络设置", "error")
-                # QMessageBox需要窗口存在才能显示
-                QMessageBox.warning(self, "连接失败", "无法连接到服务器！\n\n已自动重试3次\n\n请检查：\n1. 服务器是否启动\n2. 地址和端口是否正确")
-        except RuntimeError as e:
-            # 忽略"已删除的C++对象"错误
+                    self.login_btn.stop_loading_animation()
+                    self.login_btn.setEnabled(True)
+                    self.login_btn.setText("登录")
+                
+                self.update_status("无法连接到服务器", 'error')
+                
+                QMessageBox.warning(
+                    self, 
+                    "连接失败", 
+                    "无法连接到服务器！\n\n"
+                    "已自动重试3次\n\n"
+                    "请检查：\n"
+                    "1. 服务器是否启动\n"
+                    "2. 网络连接是否正常\n"
+                    "3. 防火墙设置\n\n"
+                    "然后点击'登录'按钮重试"
+                )
+                logger.error(f"连接服务器失败，已重试{self.max_auto_retry}次")
+        except RuntimeError:
             pass
 
     def on_disconnect(self):
         """断开连接"""
-        # 检查UI对象是否仍然有效，避免在对象销毁后访问
         try:
             if self.login_btn:
-                self.login_btn.set_loading(False)
-            self.update_status("● 未连接", "error")
-        except RuntimeError as e:
-            # 忽略"已删除的C++对象"错误，这是正常现象
+                self.login_btn.setEnabled(False)
+                self.login_btn.setText("未连接")
+                self.update_status("已断开连接", 'warning')
+                logger.info("已断开服务器连接")
+        except RuntimeError:
             pass
+
+    def on_connection_status_changed(self, connected: bool):
+        """连接状态改变"""
+        if connected:
+            self.update_status("已连接", 'success')
+        else:
+            self.update_status("未连接", 'error')
+
+    def update_status(self, message: str, status_type: str = 'info'):
+        """更新状态信息"""
+        color_map = {
+            'info': StyleManager.COLORS['info'],
+            'success': StyleManager.COLORS['success'],
+            'warning': StyleManager.COLORS['warning'],
+            'error': StyleManager.COLORS['error']
+        }
+        
+        color = color_map.get(status_type, StyleManager.COLORS['text_muted'])
+        self.status_label.setText(message)
+        self.status_label.setStyleSheet(f"color: {color};")
+        
+        # 添加淡出动画
+        if status_type != 'error':
+            QTimer.singleShot(3000, lambda: self.status_label.setText(""))
 
     def on_error(self, error: Exception):
         """错误处理"""
-        print(f"[错误] {str(error)}")
+        error_msg = str(error)
+        logger.error(f"发生错误: {error_msg}", exc_info=True)
+        self.update_status(f"错误: {error_msg}", 'error')
 
     def _show_message_box(self, title: str, message: str, message_type: int):
-        """显示消息框 - 在UI线程中执行"""
-        # 使用QTimer.singleShot确保在下一个事件循环中执行，避免阻塞
+        """显示消息框"""
         if message_type == 0:
             QTimer.singleShot(0, lambda: QMessageBox.information(self, title, message))
         elif message_type == 1:
             QTimer.singleShot(0, lambda: QMessageBox.warning(self, title, message))
 
-    def open_main_window(self):
-        """打开主窗口"""
-        # 延迟执行，确保消息框先显示
+    def on_login_success(self):
+        """登录成功处理"""
+        logger.info("登录成功")
+
+        # 保存凭证
+        if self.remember_pwd_cb.isChecked():
+            self.security_manager.save_credentials(
+                self.account_input.text(),
+                self.password_edit.text(),
+                self.remember_pwd_cb.isChecked(),
+                self.auto_login_cb.isChecked()
+            )
+
+        # 更新状态
+        self.update_status("登录成功，正在打开主窗口...", 'success')
+
+        # 断开数据接收监听，避免后续数据被误认为登录响应
+        try:
+            self.client.on_receive = None
+            self.receive_signal.disconnect(self.on_receive_data)
+        except:
+            pass
+
+        # 延迟打开主窗口
         QTimer.singleShot(500, self._create_and_show_main_window)
+
+    def on_login_failed(self, error_msg: str):
+        """登录失败处理"""
+        logger.warning(f"登录失败: {error_msg}")
+        self.reset_login_button()
+        self.update_status(f"登录失败: {error_msg}", 'error')
 
     def _create_and_show_main_window(self):
         """创建并显示主窗口"""
-        from .main_window import MainWindow
+        try:
+            from .discord_main_window import DiscordMainWindow
 
-        # 创建主窗口
-        self.main_window = MainWindow(self.client)
-
-        # 设置主窗口（这会绑定on_receive回调）
-        self.main_window.set_client(self.client)
-        self.main_window.set_account(self.account_input.text())
-
-        # 绑定连接状态事件到主窗口（覆盖登录窗口的回调）
-        self.client.on_connect = lambda: self.main_window.update_connection_status(True)
-        self.client.on_disconnect = lambda: self.main_window.update_connection_status(False)
-
-        # 立即更新连接状态（可能已经连接了）
-        self.main_window.update_connection_status(self.client.connected)
-
-        # 隐藏登录窗口
-        self.hide()
-
-        # 显示主窗口
-        self.main_window.show()
-
-        # 连接登出信号
-        self.main_window.logout_signal.connect(self.on_logout)
+            # 创建主窗口
+            self.main_window = DiscordMainWindow(self.client)
+            self.main_window.set_client(self.client)
+            self.main_window.set_account(self.account_input.text())
+            
+            # 更新回调
+            self.client.on_connect = lambda: self.main_window.update_connection_status(True)
+            self.client.on_disconnect = lambda: self.main_window.update_connection_status(False)
+            self.client.on_receive = lambda data: self.main_window.on_receive_data(data)
+            
+            # 更新连接状态
+            self.main_window.update_connection_status(self.client.connected)
+            
+            # 淡出动画
+            self.fade_out_animation = QPropertyAnimation(self.opacity_effect, b"opacity")
+            self.fade_out_animation.setDuration(300)
+            self.fade_out_animation.setStartValue(1)
+            self.fade_out_animation.setEndValue(0)
+            self.fade_out_animation.finished.connect(self.hide)
+            self.fade_out_animation.finished.connect(self.main_window.show)
+            self.fade_out_animation.start()
+            
+            # 连接登出信号
+            self.main_window.logout_signal.connect(self.on_logout)
+            
+            logger.info("主窗口已打开")
+            
+        except Exception as e:
+            logger.error(f"创建主窗口失败: {e}", exc_info=True)
+            QMessageBox.critical(self, "错误", f"无法打开主窗口：{str(e)}")
 
     def on_logout(self):
         """处理登出"""
-        # 重新显示登录窗口
+        # 清理密码
+        if not self.remember_pwd_cb.isChecked():
+            self.password_edit.clear()
+        
+        # 淡入动画
         self.show()
-        self.account_input.setText("")
-        self.password_input.setText("")
+        fade_in = QPropertyAnimation(self.opacity_effect, b"opacity")
+        fade_in.setDuration(300)
+        fade_in.setStartValue(0)
+        fade_in.setEndValue(1)
+        fade_in.start()
+        
+        self.update_status("已登出", 'info')
+        logger.info("用户已登出")
 
     def on_receive_data(self, data: dict):
         """接收数据"""
         seq_no = data.get("seq_no")
         content = data.get("content", "")
-        raw_data = data.get("raw_data", "")
-
-        print(f"[UI] 收到数据: {raw_data[:100]}...")
-        print(f"[UI] 序号: {seq_no}, 内容: {content}")
-
-        # 根据序号处理响应
-        if seq_no is not None:
-            # 序号=7：登录成功
-            if seq_no == 7:
-                # 清理内容前缀（如#Y/）
-                clean_content = content.replace("#Y/", "").replace("#Y", "")
-                print(f"[UI] 准备弹出登录成功信息框")
-                # 使用信号在UI线程中显示信息框
-                self.data_handler.show_message.emit(
-                    "登录成功", f"登录成功！\n\n{clean_content}", 0
-                )
-                # 发送登录成功信号，打开主窗口
-                self.data_handler.login_success.emit()
-
-            # 序号=8：功能界面数据刷新
-            elif seq_no == 8:
-                print(f"[UI] 收到功能界面刷新数据: {content[:100]}...")
-
-            # 序号=10：角色信息
-            elif seq_no == 10:
-                print(f"[UI] 收到角色信息数据: {content[:100]}...")
-
-            # 序号=11：召唤兽信息
-            elif seq_no == 11:
-                print(f"[UI] 收到召唤兽信息数据: {content[:100]}...")
-
-            # 序号=12：道具信息
-            elif seq_no == 12:
-                print(f"[UI] 收到道具信息数据: {content[:100]}...")
-
-            # 序号=13：账号信息
-            elif seq_no == 13:
-                print(f"[UI] 收到账号信息数据: {content[:100]}...")
-                # 可以在此处保存账号信息
-
-            # 序号=14：坐骑信息
-            elif seq_no == 14:
-                print(f"[UI] 收到坐骑信息数据: {content[:100]}...")
-
-            # 序号=999：登录失败（任何错误）
-            elif seq_no == 999:
-                print(f"[UI] 准备弹出登录失败信息框")
-                # 使用信号在UI线程中显示信息框
-                self.data_handler.show_message.emit(
-                    "登录失败", content, 1
-                )
+        
+        logger.debug(f"收到响应 - 序号: {seq_no}, 内容: {content[:100]}")
+        
+        if seq_no == 7:  # 登录成功
+            clean_content = content.replace("#Y/", "").replace("#Y", "")
+            self.data_handler.show_message.emit("登录成功", f"登录成功！\n\n{clean_content}", 0)
+            self.data_handler.login_success.emit()
+            
+        elif seq_no == 999:  # 登录失败
+            self.data_handler.login_failed.emit(content)
+            self.data_handler.show_message.emit("登录失败", content, 1)
 
     def login(self):
         """执行登录"""
         if not self.client:
-            QMessageBox.warning(self, "提示", "客户端未初始化！")
+            self.update_status("客户端未初始化", 'error')
             return
-
+        
         if not self.client.connected:
-            QMessageBox.warning(self, "提示", "请先连接服务器！")
+            self.update_status("请先连接服务器", 'warning')
+            self.connect_to_server()
             return
-
+        
         account = self.account_input.text().strip()
-        password = self.password_input.text().strip()
-
-        if not account or not password:
-            QMessageBox.warning(self, "提示", "请输入账号和密码！")
+        password = self.password_edit.text().strip()
+        
+        if not account:
+            self.account_input.setFocus()
+            self.update_status("请输入账号", 'warning')
             return
-
-        self.login_btn.set_loading(True)
-        self.update_status("正在登录...", "info")
-
+            
+        if not password:
+            self.password_edit.setFocus()
+            self.update_status("请输入密码", 'warning')
+            return
+        
+        self.login_btn.setEnabled(False)
+        self.login_btn.setText("登录中...")
+        self.login_btn.start_loading_animation()
+        self.update_status("正在登录...", 'info')
+        
         try:
             if self.client.send_login(account, password):
-                QTimer.singleShot(2000, self.reset_login_button)
+                logger.info(f"发送登录请求 - 账号: {account}")
+                QTimer.singleShot(3000, self.reset_login_button)
             else:
                 self.reset_login_button()
-                QMessageBox.warning(self, "提示", "发送登录请求失败！")
+                self.update_status("发送登录请求失败", 'error')
+                
         except Exception as e:
+            logger.error(f"登录异常: {e}", exc_info=True)
             self.reset_login_button()
-            QMessageBox.critical(self, "错误", f"登录失败：{str(e)}")
+            self.update_status(f"登录失败: {str(e)}", 'error')
 
     def reset_login_button(self):
         """重置登录按钮"""
         try:
             if self.login_btn:
-                self.login_btn.set_loading(False)
-            if hasattr(self, 'client') and self.client and self.client.connected:
-                self.update_status("● 已连接", "success")
-        except RuntimeError as e:
-            # 忽略"已删除的C++对象"错误
-            pass
-
-    def update_status(self, text: str, status_type: str = "info"):
-        """更新状态显示"""
-        try:
-            # Handle both direct execution and module import
-            try:
-                from .theme import DiscordTheme
-            except ImportError:
-                from theme import DiscordTheme
-
-            if not self.status_label:
-                return
-
-            styles = {
-                "success": f"background-color: {DiscordTheme.SUCCESS}; color: {DiscordTheme.TEXT_NORMAL};",
-                "error": f"background-color: {DiscordTheme.ERROR}; color: {DiscordTheme.TEXT_NORMAL};",
-                "info": f"background-color: {DiscordTheme.ACCENT}; color: {DiscordTheme.TEXT_NORMAL};",
-            }
-
-            self.status_label.setText(text)
-            self.status_label.setStyleSheet(f"""
-                QLabel {{
-                    {styles.get(status_type, styles['info'])}
-                    border-radius: 4px;
-                    padding: 5px;
-                }}
-            """)
-        except RuntimeError as e:
-            # 忽略"已删除的C++对象"错误
+                self.login_btn.stop_loading_animation()
+                self.login_btn.setEnabled(True)
+                self.login_btn.setText("登录")
+        except RuntimeError:
             pass
 
     def closeEvent(self, event):
         """窗口关闭事件"""
         if self.client:
             try:
-                # 通知客户端正在关闭，避免在析构时调用UI回调
                 self.client._is_closing = True
                 self.client.disconnect()
             except:
                 pass
+        
+        logger.info("登录窗口已关闭")
         event.accept()
 
 
@@ -470,6 +932,11 @@ def main():
     """主函数 - 测试用"""
     app = QApplication(sys.argv)
     app.setStyle('Fusion')
+    
+    # 设置应用图标
+    app.setWindowIcon(QApplication.style().standardIcon(
+        QApplication.style().StandardPixmap.SP_ComputerIcon
+    ))
     
     window = LoginWindow()
     window.show()

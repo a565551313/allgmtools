@@ -1,27 +1,204 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-角色管理模块 - 序号=7
+角色管理模块 - 序号=7 Discord风格（自然高度版）
 实现角色修炼、生活技能、强化技能、召唤兽修炼管理
+- 无滚动，内容全部显示
+- 每个卡片保持自然高度，不强制拉伸
 """
 
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QLineEdit, QPushButton, QGroupBox,
-    QGridLayout, QScrollArea
+    QLineEdit, QPushButton, QFrame, QGridLayout
 )
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QFont
 from .base_module import BaseModule
 
 
+class DiscordButton(QPushButton):
+    """Discord风格按钮"""
+
+    def __init__(self, text, color_type="primary", parent=None):
+        super().__init__(text, parent)
+        self.color_type = color_type
+        self.setFont(QFont("Segoe UI", 10))
+        self.setMinimumHeight(32)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.update_style()
+
+    def update_style(self):
+        """更新样式"""
+        if self.color_type == "primary":
+            self.setStyleSheet("""
+                QPushButton {
+                    background-color: #5865F2;
+                    color: white;
+                    border: none;
+                    border-radius: 4px;
+                    padding: 5px 12px;
+                    font-weight: 500;
+                }
+                QPushButton:hover {
+                    background-color: #4752C4;
+                }
+                QPushButton:pressed {
+                    background-color: #3C45A5;
+                }
+            """)
+        elif self.color_type == "success":
+            self.setStyleSheet("""
+                QPushButton {
+                    background-color: #3BA55C;
+                    color: white;
+                    border: none;
+                    border-radius: 4px;
+                    padding: 5px 12px;
+                    font-weight: 500;
+                }
+                QPushButton:hover {
+                    background-color: #2D7D46;
+                }
+                QPushButton:pressed {
+                    background-color: #276D3D;
+                }
+            """)
+        elif self.color_type == "secondary":
+            self.setStyleSheet("""
+                QPushButton {
+                    background-color: #4F545C;
+                    color: white;
+                    border: none;
+                    border-radius: 4px;
+                    padding: 5px 12px;
+                    font-weight: 500;
+                }
+                QPushButton:hover {
+                    background-color: #5D6269;
+                }
+                QPushButton:pressed {
+                    background-color: #484C54;
+                }
+            """)
+
+
+class DiscordCard(QFrame):
+    """Discord风格卡片"""
+    
+    def __init__(self, title="", parent=None):
+        super().__init__(parent)
+        self.title = title
+        self.init_ui()
+    
+    def init_ui(self):
+        self.setStyleSheet("""
+            QFrame {
+                background-color: #2B2D31;
+                border: 1px solid #1E1F22;
+                border-radius: 6px;
+                padding: 10px;
+            }
+        """)
+        
+        self.layout = QVBoxLayout(self)
+        self.layout.setSpacing(8)
+        self.layout.setContentsMargins(0, 0, 0, 0)
+        
+        if self.title:
+            title_label = QLabel(self.title)
+            title_label.setStyleSheet("""
+                QLabel {
+                    color: #F2F3F5;
+                    font-size: 14px;
+                    font-weight: 600;
+                    padding-bottom: 4px;
+                }
+            """)
+            self.layout.addWidget(title_label)
+            
+            # 添加分割线
+            line = QFrame()
+            line.setFrameShape(QFrame.Shape.HLine)
+            line.setStyleSheet("QFrame { background-color: #3F4147; max-height: 1px; }")
+            self.layout.addWidget(line)
+
+
+class DiscordInput(QWidget):
+    """Discord风格的标签+输入框组合"""
+    
+    def __init__(self, label_text="", placeholder="0", width=85, parent=None):
+        super().__init__(parent)
+        self.setStyleSheet("QWidget { border: none; background: transparent; }")
+        self.init_ui(label_text, placeholder, width)
+        
+    def init_ui(self, label_text, placeholder, width):
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(6)
+        
+        # 标签
+        self.label = QLabel(label_text)
+        self.label.setMinimumWidth(75)
+        self.label.setStyleSheet("""
+            QLabel {
+                color: #B5BAC1;
+                font-size: 12px;
+                font-weight: 500;
+                border: none;
+                background: transparent;
+                padding: 0px;
+            }
+        """)
+        
+        # 输入框
+        self.input = QLineEdit()
+        self.input.setPlaceholderText(placeholder)
+        self.input.setMaximumWidth(width)
+        self.input.setStyleSheet("""
+            QLineEdit {
+                background-color: #1E1F22;
+                color: #F2F3F5;
+                border: 1px solid transparent;
+                border-radius: 3px;
+                padding: 4px 8px;
+                font-size: 12px;
+                min-height: 24px;
+            }
+            QLineEdit:hover {
+                background-color: #1E1F22;
+                border: 1px solid #3F4147;
+            }
+            QLineEdit:focus {
+                background-color: #1E1F22;
+                border: 1px solid #5865F2;
+                outline: none;
+            }
+            QLineEdit::placeholder {
+                color: #5C5F66;
+            }
+        """)
+        
+        layout.addWidget(self.label)
+        layout.addWidget(self.input)
+        layout.addStretch()
+    
+    def text(self):
+        return self.input.text()
+    
+    def setText(self, text):
+        self.input.setText(text)
+    
+    def clear(self):
+        self.input.clear()
+
+
 class CharacterModule(BaseModule):
-    """角色管理模块"""
+    """角色管理模块 - Discord风格（自然高度版）"""
 
     def __init__(self, client=None):
         super().__init__(client)
-        self.main_window = None  # 主窗口引用
-        self.character_data = {}  # 存储角色数据
-        # 移除 init_ui() 调用，改为在 setup_ui() 中调用
+        self.main_window = None
+        self.character_data = {}
 
     def set_main_window(self, main_window):
         """设置主窗口引用"""
@@ -42,142 +219,182 @@ class CharacterModule(BaseModule):
             return False
 
     def init_ui(self):
-        """初始化界面"""
-        self.layout = QVBoxLayout()
-        self.setLayout(self.layout)
-
-        # 创建滚动区域
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-
-        container = QWidget()
-        container_layout = QVBoxLayout(container)
-
-        # 修炼技能组
-        cult_group = QGroupBox("角色修炼")
-        cult_layout = QGridLayout(cult_group)
-
-        self.cultivation_fields = [
-            "攻击修炼", "法术修炼", "防御修炼", "抗法修炼"
-        ]
+        """初始化界面 - 自然高度版本"""
+        # 设置背景色
+        self.setStyleSheet("background-color: #202225; border-radius: 4px;")
+        
+        # 主布局
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(15, 15, 15, 15)
+        main_layout.setSpacing(12)
+        
+        # 内容容器
+        content_widget = QWidget()
+        content_layout = QVBoxLayout(content_widget)
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content_layout.setSpacing(12)
+        
+        # 创建两列布局容器
+        columns_widget = QWidget()
+        columns_layout = QHBoxLayout(columns_widget)
+        columns_layout.setSpacing(12)
+        columns_layout.setContentsMargins(0, 0, 0, 0)
+        columns_layout.setAlignment(Qt.AlignmentFlag.AlignTop)  # 顶部对齐，不拉伸
+        
+        # ========== 左列 ==========
+        left_widget = QWidget()
+        left_column = QVBoxLayout(left_widget)
+        left_column.setSpacing(12)
+        left_column.setContentsMargins(0, 0, 0, 0)
+        left_column.setAlignment(Qt.AlignmentFlag.AlignTop)  # 顶部对齐
+        
+        # 角色/召唤兽修炼卡片（合并）
+        cultivation_card = DiscordCard("🛡️ 角色/召唤兽修炼")
+        cultivation_layout = QVBoxLayout()
+        cultivation_layout.setSpacing(8)
+        
+        # 角色修炼部分
+        cult_content = QGridLayout()
+        cult_content.setSpacing(6)
+        cult_content.setHorizontalSpacing(10)
+        
+        self.cultivation_fields = ["攻击修炼", "法术修炼", "防御修炼", 
+                                  "抗法修炼", "玩家等级"]
         self.cultivation_inputs = {}
-
+        
         for i, field in enumerate(self.cultivation_fields):
-            row = i // 2
-            col = i % 2
-
-            label = QLabel(f"{field}:")
-            input_field = QLineEdit()
-            input_field.setPlaceholderText("输入修炼等级")
-            input_field.setMaximumWidth(100)
-
-            cult_layout.addWidget(label, row, col * 2)
-            cult_layout.addWidget(input_field, row, col * 2 + 1)
-            self.cultivation_inputs[field] = input_field
-
-        container_layout.addWidget(cult_group)
-
-        # 生活技能组
-        life_group = QGroupBox("角色生活技能")
-        life_layout = QGridLayout(life_group)
-
+            input_widget = DiscordInput(field, "0", width=85)
+            row = i // 3
+            col = i % 3
+            cult_content.addWidget(input_widget, row, col)
+            self.cultivation_inputs[field] = input_widget
+        
+        cultivation_layout.addLayout(cult_content)
+        
+        # 分隔线
+        separator = QFrame()
+        separator.setFrameShape(QFrame.Shape.HLine)
+        separator.setStyleSheet("""
+            QFrame { 
+                background-color: #3F4147; 
+                max-height: 1px;
+                margin: 6px 0;
+            }
+        """)
+        cultivation_layout.addWidget(separator)
+        
+        # 召唤兽修炼部分
+        pet_content = QGridLayout()
+        pet_content.setSpacing(6)
+        pet_content.setHorizontalSpacing(10)
+        
+        self.pet_cultivation_fields = [
+            "攻击控制力", "法术控制力", "防御控制力", "抗法控制力"
+        ]
+        self.pet_cultivation_inputs = {}
+        
+        for i, field in enumerate(self.pet_cultivation_fields):
+            input_widget = DiscordInput(field, "0", width=85)
+            row = i // 3
+            col = i % 3
+            pet_content.addWidget(input_widget, row, col)
+            self.pet_cultivation_inputs[field] = input_widget
+        
+        cultivation_layout.addLayout(pet_content)
+        cultivation_card.layout.addLayout(cultivation_layout)
+        left_column.addWidget(cultivation_card)
+        
+        # 生活技能卡片
+        life_card = DiscordCard("🎯 生活技能")
+        life_content = QGridLayout()
+        life_content.setSpacing(6)
+        life_content.setHorizontalSpacing(10)
+        
         self.life_fields = [
             "强身术", "冥想", "强壮", "暗器技巧",
             "中药医理", "烹饪技巧", "打造技巧", "裁缝技巧",
             "炼金术", "淬灵之术", "养生之道", "健身术"
         ]
         self.life_inputs = {}
-
+        
         for i, field in enumerate(self.life_fields):
-            row = i // 4
-            col = i % 4
-
-            label = QLabel(f"{field}:")
-            input_field = QLineEdit()
-            input_field.setPlaceholderText("输入技能等级")
-            input_field.setMaximumWidth(100)
-
-            life_layout.addWidget(label, row, col * 2)
-            life_layout.addWidget(input_field, row, col * 2 + 1)
-            self.life_inputs[field] = input_field
-
-        container_layout.addWidget(life_group)
-
-        # 强化技能组
-        enhance_group = QGroupBox("角色强化技能")
-        enhance_layout = QGridLayout(enhance_group)
-
+            input_widget = DiscordInput(field, "0", width=85)
+            row = i // 3
+            col = i % 3
+            life_content.addWidget(input_widget, row, col)
+            self.life_inputs[field] = input_widget
+        
+        life_card.layout.addLayout(life_content)
+        left_column.addWidget(life_card)
+        
+        # ========== 右列 ==========
+        right_widget = QWidget()
+        right_column = QVBoxLayout(right_widget)
+        right_column.setSpacing(12)
+        right_column.setContentsMargins(0, 0, 0, 0)
+        right_column.setAlignment(Qt.AlignmentFlag.AlignTop)  # 顶部对齐
+        
+        # 强化技能卡片
+        enhance_card = DiscordCard("💪 强化技能")
+        enhance_content = QGridLayout()
+        enhance_content.setSpacing(6)
+        enhance_content.setHorizontalSpacing(10)
+        
         self.enhancement_fields = [
             "人物伤害", "人物防御", "人物气血", "人物法术",
             "人物速度", "人物固伤", "人物治疗", "宠物伤害",
             "宠物防御", "宠物气血", "宠物灵力", "宠物速度"
         ]
         self.enhancement_inputs = {}
-
+        
         for i, field in enumerate(self.enhancement_fields):
-            row = i // 4
-            col = i % 4
-
-            label = QLabel(f"{field}:")
-            input_field = QLineEdit()
-            input_field.setPlaceholderText("输入强化等级")
-            input_field.setMaximumWidth(100)
-
-            enhance_layout.addWidget(label, row, col * 2)
-            enhance_layout.addWidget(input_field, row, col * 2 + 1)
-            self.enhancement_inputs[field] = input_field
-
-        container_layout.addWidget(enhance_group)
-
-        # 召唤兽修炼组
-        pet_cult_group = QGroupBox("召唤兽修炼")
-        pet_cult_layout = QGridLayout(pet_cult_group)
-
-        self.pet_cultivation_fields = [
-            "攻击控制力", "法术控制力", "防御控制力", "抗法控制力", "玩家等级"
-        ]
-        self.pet_cultivation_inputs = {}
-
-        for i, field in enumerate(self.pet_cultivation_fields):
+            input_widget = DiscordInput(field, "0", width=85)
             row = i // 3
             col = i % 3
-
-            label = QLabel(f"{field}:")
-            input_field = QLineEdit()
-            input_field.setPlaceholderText("输入修炼等级")
-            input_field.setMaximumWidth(120)
-
-            pet_cult_layout.addWidget(label, row, col * 2)
-            pet_cult_layout.addWidget(input_field, row, col * 2 + 1)
-            self.pet_cultivation_inputs[field] = input_field
-
-        container_layout.addWidget(pet_cult_group)
-
+            enhance_content.addWidget(input_widget, row, col)
+            self.enhancement_inputs[field] = input_widget
+        
+        enhance_card.layout.addLayout(enhance_content)
+        right_column.addWidget(enhance_card)
+        
+        # 添加列到主布局
+        columns_layout.addWidget(left_widget)
+        columns_layout.addWidget(right_widget)
+        
+        content_layout.addWidget(columns_widget)
+        
+        # 添加内容到主布局
+        main_layout.addWidget(content_widget)
+        main_layout.addStretch()  # 底部弹性空间
+        
+        # 底部操作栏
+        action_bar = QWidget()
+        action_bar.setStyleSheet("""
+            QWidget {
+                background-color: #2B2D31;
+                border-radius: 6px;
+                padding: 10px;
+            }
+        """)
+        action_layout = QHBoxLayout(action_bar)
+        action_layout.setSpacing(10)
+        
         # 操作按钮
-        btn_layout = QGridLayout()
-
-        # 第一行：获取角色信息、恢复角色道具
-        self.get_info_btn = QPushButton("获取角色信息")
+        self.get_info_btn = DiscordButton("📥 获取", "secondary")
         self.get_info_btn.clicked.connect(self.get_character_info)
-        btn_layout.addWidget(self.get_info_btn, 0, 0)
-
-        self.recover_btn = QPushButton("恢复角色道具")
+        
+        self.recover_btn = DiscordButton("♻️ 恢复", "secondary")
         self.recover_btn.clicked.connect(self.recover_character_props)
-        btn_layout.addWidget(self.recover_btn, 0, 1)
-
-        # 第二行：确定修改
-        self.modify_btn = QPushButton("确定修改")
+        
+        self.modify_btn = DiscordButton("✅ 修改", "success")
         self.modify_btn.clicked.connect(self.modify_character)
-        btn_layout.addWidget(self.modify_btn, 1, 0)
-
-        # 添加stretch占位
-        btn_layout.addWidget(QLabel(""), 1, 1)
-
-        container_layout.addLayout(btn_layout)
-
-        scroll.setWidget(container)
-        self.layout.addWidget(scroll)
+        
+        action_layout.addWidget(self.get_info_btn)
+        action_layout.addWidget(self.recover_btn)
+        action_layout.addStretch()
+        action_layout.addWidget(self.modify_btn)
+        
+        main_layout.addWidget(action_bar)
 
     def get_character_info(self):
         """获取角色信息"""
@@ -215,10 +432,10 @@ class CharacterModule(BaseModule):
             self.show_error("角色ID必须为纯数字")
             return
 
-        # 收集修改数据并构建Lua表字符串
+        # 收集修改数据
         modify_parts = []
 
-        # 角色修炼
+        # 角色修炼（现在包含玩家等级）
         cult_parts = []
         for field in self.cultivation_fields:
             value = self.cultivation_inputs[field].text().strip()
@@ -257,7 +474,7 @@ class CharacterModule(BaseModule):
         if enhance_parts:
             modify_parts.append(f'["角色强化"]={{{",".join(enhance_parts)}}}')
 
-        # 召唤兽修炼
+        # 召唤兽修炼（不再包含玩家等级）
         pet_cult_parts = []
         for field in self.pet_cultivation_fields:
             value = self.pet_cultivation_inputs[field].text().strip()
@@ -270,20 +487,16 @@ class CharacterModule(BaseModule):
         if pet_cult_parts:
             modify_parts.append(f'["召唤兽修炼"]={{{",".join(pet_cult_parts)}}}')
 
-        # 检查是否有数据要修改
         if not modify_parts:
             self.show_error("没有输入任何修改数据")
             return
 
-        # 直接构建Lua表格式的字符串
         modify_data_str = ''.join(modify_parts)
-
         self.send_command(7, "确定修改", {"玩家id": char_id, "修改数据": modify_data_str})
         self.add_log(f"已发送角色修改请求: {char_id}")
 
     def add_log(self, message: str):
-        """添加日志（如果基类有的话）"""
-        # 角色管理模块暂时不显示详细日志，由主窗口处理
+        """添加日志"""
         print(f"[角色管理] {message}")
 
     def show_error(self, message: str):
@@ -293,4 +506,3 @@ class CharacterModule(BaseModule):
     def set_client(self, client):
         """设置网络客户端"""
         super().set_client(client)
-        # 移除on_receive设置，由MainWindow统一处理

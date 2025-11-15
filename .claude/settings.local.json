@@ -19,7 +19,12 @@
       "Skill(superpowers:executing-plans)",
       "Bash(pytest:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(pkill -f test_discord_ui.py)",
+      "Bash(killall:*)",
+      "Bash(git checkout:*)",
+      "Bash(pkill:*)",
+      "Bash(chmod:*)"
     ],
     "deny": [],
     "ask": []

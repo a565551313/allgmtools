@@ -111,6 +111,8 @@ class BaseModule(QWidget, ABC, metaclass=BaseModuleMeta):
             message: 消息内容
             message_type: 消息类型 (info/success/error/warning)
         """
+        from PyQt6.QtCore import QTimer
+
         # 显示信息框
         icon_map = {
             "info": QMessageBox.Icon.Information,
@@ -129,7 +131,11 @@ class BaseModule(QWidget, ABC, metaclass=BaseModuleMeta):
         icon = icon_map.get(message_type, QMessageBox.Icon.Information)
         title = title_map.get(message_type, "提示")
 
-        QMessageBox(self).information(self, title, message)
+        def show_dialog():
+            QMessageBox(self).information(self, title, message)
+
+        # 确保在主线程中显示对话框
+        QTimer.singleShot(0, show_dialog)
 
     def show_error_message(self, message: str):
         """显示错误信息"""

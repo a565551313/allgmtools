@@ -340,20 +340,65 @@ class GMToolsClient:
         """
         import re
         try:
-            # 使用正则表达式提取序号和内容
-            # 匹配格式: 序号=数字,内容="字符串"
-            pattern = r'序号\s*=\s*(\d+)\s*,\s*内容\s*=\s*"([^"]*)"'
-            match = re.search(pattern, response)
+            # 查找 "序号=数字,"
+            seq_match = re.search(r'序号\s*=\s*(\d+)', response)
+            if not seq_match:
+                print(f"[!] 未找到序号字段")
+                return None, None
 
-            if match:
-                seq_no = int(match.group(1))
-                content = match.group(2)
+            seq_no = int(seq_match.group(1))
+            print(f"[DEBUG] 找到序号: {seq_no}")
+
+            # 从序号后面开始查找 "内容="
+            content_key_start = seq_match.end()
+            content_key_match = re.search(r'内容\s*=\s*', response[content_key_start:])
+            if not content_key_match:
+                print(f"[!] 未找到内容字段")
+                return None, None
+
+            # 计算内容值的起始位置
+            value_start = content_key_start + content_key_match.end()
+
+            # 获取内容值
+            value_char = response[value_start]
+            if value_char == '"':
+                # 字符串格式，查找结束的引号
+                quote_end = response.find('"', value_start + 1)
+                if quote_end == -1:
+                    print(f"[!] 未找到字符串结束引号")
+                    return None, None
+                content = response[value_start + 1:quote_end]
+                print(f"[DEBUG] 找到字符串内容，长度: {len(content)}")
+                return seq_no, content
+            elif value_char == '{':
+                # 字典格式，使用栈追踪大括号
+                print(f"[DEBUG] 开始解析字典格式...")
+                brace_count = 0
+                content_end = value_start
+                for i in range(value_start, len(response)):
+                    if response[i] == '{':
+                        brace_count += 1
+                    elif response[i] == '}':
+                        brace_count -= 1
+                        if brace_count == 0:
+                            content_end = i + 1
+                            break
+
+                if brace_count > 0:
+                    print(f"[!] 未找到字典结束大括号")
+                    return None, None
+
+                content = response[value_start:content_end]
+                print(f"[DEBUG] 找到字典内容，长度: {len(content)}")
                 return seq_no, content
             else:
-                print(f"[!] 无法解析响应格式: {response[:50]}...")
+                print(f"[!] 内容字段格式未知: {value_char}")
                 return None, None
+
         except Exception as e:
             print(f"[!] 解析响应异常: {e}")
+            import traceback
+            traceback.print_exc()
             return None, None
 
     def _handle_received_data(self, data: bytes):
@@ -484,7 +529,7 @@ class GMToolsClient:
         # 登录数据格式：Lua代码字符串（不含账号字段）
         # 根据分析.txt: do local ret={["密码"]="123456",["账号"]="a123456"} return ret end
         login_data = f'do local ret={{["密码"]="{password}",["账号"]="{account}"}} return ret end'
-        return self.send(seq_no, login_data, "")
+        return self.send(seq_no, login_data, account)
 
     def reconnect(self):
         """尝试重连"""
