@@ -12,9 +12,17 @@
 """
 
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QLineEdit, QPushButton, QComboBox, QFrame,
-    QGridLayout, QTextEdit, QScrollArea
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QComboBox,
+    QFrame,
+    QGridLayout,
+    QTextEdit,
+    QScrollArea,
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont
@@ -46,7 +54,8 @@ class DiscordButton(QPushButton):
 
         text_color = "#313338" if self.color_type == "warning" else "white"
 
-        self.setStyleSheet(f"""
+        self.setStyleSheet(
+            f"""
             QPushButton {{
                 background-color: {bg};
                 color: {text_color};
@@ -57,7 +66,8 @@ class DiscordButton(QPushButton):
             }}
             QPushButton:hover {{ background-color: {hover}; }}
             QPushButton:pressed {{ background-color: {pressed}; }}
-        """)
+        """
+        )
 
 
 class DiscordLineEdit(QLineEdit):
@@ -68,7 +78,8 @@ class DiscordLineEdit(QLineEdit):
         self.setPlaceholderText(placeholder)
         self.setFont(QFont("Microsoft YaHei", 10))
         self.setMinimumHeight(32)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QLineEdit {
                 background-color: #1E1F22;
                 color: #F2F3F5;
@@ -79,7 +90,8 @@ class DiscordLineEdit(QLineEdit):
             QLineEdit:hover { border: 1px solid #3F4147; }
             QLineEdit:focus { border: 1px solid #5865F2; }
             QLineEdit::placeholder { color: #5C5F66; }
-        """)
+        """
+        )
 
 
 class DiscordComboBox(QComboBox):
@@ -89,7 +101,8 @@ class DiscordComboBox(QComboBox):
         super().__init__(parent)
         self.setFont(QFont("Microsoft YaHei", 10))
         self.setMinimumHeight(28)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QComboBox {
                 background-color: #202225;
                 color: white;
@@ -126,7 +139,8 @@ class DiscordComboBox(QComboBox):
                 selection-background-color: #5865F2;
                 selection-color: white;
             }
-        """)
+        """
+        )
 
 
 class SectionCard(QFrame):
@@ -136,12 +150,14 @@ class SectionCard(QFrame):
         super().__init__(parent)
         # 关键：仅给本卡片着色，不影响子QFrame，避免“多一层背景”
         self.setObjectName("SectionCard")
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             #SectionCard {
                 background-color: #2B2D31;
                 border-radius: 8px;
             }
-        """)
+        """
+        )
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 16, 20, 16)
@@ -153,7 +169,8 @@ class SectionCard(QFrame):
             header.setSpacing(10)
 
             title_label = QLabel(f"{icon} {title}" if icon else title)
-            title_label.setStyleSheet("""
+            title_label.setStyleSheet(
+                """
                 QLabel {
                     color: #F2F3F5;
                     font-size: 18px;
@@ -161,19 +178,22 @@ class SectionCard(QFrame):
                     background: transparent;
                     border: none;
                 }
-            """)
+            """
+            )
             header.addWidget(title_label)
 
             if subtitle:
                 sub_label = QLabel(subtitle)
-                sub_label.setStyleSheet("""
+                sub_label.setStyleSheet(
+                    """
                     QLabel {
                         color: #949BA4;
                         font-size: 12px;
                         background: transparent;
                         border: none;
                     }
-                """)
+                """
+                )
                 header.addWidget(sub_label)
 
             header.addStretch()
@@ -198,7 +218,8 @@ class InputField(QWidget):
         if label:
             lbl = QLabel(label)
             lbl.setMinimumWidth(80)
-            lbl.setStyleSheet("""
+            lbl.setStyleSheet(
+                """
                 QLabel {
                     color: #B5BAC1;
                     font-size: 13px;
@@ -206,7 +227,8 @@ class InputField(QWidget):
                     background: transparent;  /* 标签透明 */
                     border: none;
                 }
-            """)
+            """
+            )
             layout.addWidget(lbl)
 
         self.input = DiscordLineEdit(placeholder)
@@ -238,12 +260,12 @@ class GiftModule(BaseModule):
         self.main_window = main_window
 
     def get_character_id(self) -> str:
-        if self.main_window and hasattr(self.main_window, 'get_player_id'):
+        if self.main_window and hasattr(self.main_window, "get_player_id"):
             return self.main_window.get_player_id()
         return ""
 
     def validate_character_id(self) -> bool:
-        if self.main_window and hasattr(self.main_window, 'validate_player_id'):
+        if self.main_window and hasattr(self.main_window, "validate_player_id"):
             return self.main_window.validate_player_id()
         self.show_error("无法获取玩家ID")
         return False
@@ -260,7 +282,8 @@ class GiftModule(BaseModule):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setStyleSheet("""
+        scroll.setStyleSheet(
+            """
             QScrollArea {
                 background: transparent;
                 border: none;
@@ -281,7 +304,8 @@ class GiftModule(BaseModule):
             }
             QScrollBar::handle:vertical:hover { background: #232428; }
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-        """)
+        """
+        )
 
         content = QWidget()
         # 关键：内容容器透明
@@ -331,12 +355,16 @@ class GiftModule(BaseModule):
 
         # ========== 道具给予 ==========
         name_lbl = QLabel("名称")
-        name_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }")
+        name_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }"
+        )
         self.item_name_input = DiscordLineEdit("道具名称")
         self.item_name_input.setMaximumWidth(item_width)
 
         count_lbl = QLabel("数量")
-        count_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }")
+        count_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }"
+        )
         self.item_count_input = DiscordLineEdit("数量（默认1）")
         self.item_count_input.setMaximumWidth(item_width)
 
@@ -346,7 +374,9 @@ class GiftModule(BaseModule):
         grid.addWidget(self.item_count_input, 0, 3)
 
         param_lbl = QLabel("参数")
-        param_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }")
+        param_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }"
+        )
         self.item_param_input = DiscordLineEdit("参数（可选）")
         self.item_param_input.setMaximumWidth(item_width)
 
@@ -359,13 +389,28 @@ class GiftModule(BaseModule):
 
         # ========== 宝石给予 ==========
         gem_type_lbl = QLabel("宝石类型")
-        gem_type_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }")
+        gem_type_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }"
+        )
         self.gem_type = DiscordComboBox()
-        self.gem_type.addItems(["星辉石", "光芒石", "月亮石", "太阳石", "舍利子", "红玛瑙", "黑宝石", "神秘石"])
+        self.gem_type.addItems(
+            [
+                "星辉石",
+                "光芒石",
+                "月亮石",
+                "太阳石",
+                "舍利子",
+                "红玛瑙",
+                "黑宝石",
+                "神秘石",
+            ]
+        )
         self.gem_type.setMinimumWidth(gem_combo_width)
 
         min_lbl = QLabel("最低等级")
-        min_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }")
+        min_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }"
+        )
         self.min_level_input = DiscordLineEdit("如：9")
         self.min_level_input.setMaximumWidth(gem_input_width)
 
@@ -375,7 +420,9 @@ class GiftModule(BaseModule):
         grid.addWidget(self.min_level_input, 2, 3)
 
         max_lbl = QLabel("最高等级")
-        max_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }")
+        max_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; background: transparent; border: none; }"
+        )
         self.max_level_input = DiscordLineEdit("可选")
         self.max_level_input.setMaximumWidth(gem_input_width)
 
@@ -391,7 +438,8 @@ class GiftModule(BaseModule):
         # 使用说明（道具 + 宝石）
         tip_item = QLabel("💡 提示：道具名称必填，数量和参数可选")
         tip_item.setWordWrap(True)
-        tip_item.setStyleSheet("""
+        tip_item.setStyleSheet(
+            """
             QLabel {
                 color: #949BA4;
                 font-size: 11px;
@@ -399,12 +447,14 @@ class GiftModule(BaseModule):
                 border-radius: 4px;
                 padding: 8px;
             }
-        """)
+        """
+        )
         card.content_layout.addWidget(tip_item)
 
         tip_gem = QLabel("💡 提示：不填最高等级则只给予最低等级的宝石")
         tip_gem.setWordWrap(True)
-        tip_gem.setStyleSheet("""
+        tip_gem.setStyleSheet(
+            """
             QLabel {
                 color: #949BA4;
                 font-size: 11px;
@@ -412,7 +462,8 @@ class GiftModule(BaseModule):
                 border-radius: 4px;
                 padding: 8px;
             }
-        """)
+        """
+        )
         card.content_layout.addWidget(tip_gem)
 
         return card
@@ -422,8 +473,10 @@ class GiftModule(BaseModule):
         card = SectionCard("CDK卡号管理", "生成和管理充值卡号", "🎫")
 
         # 统一的标签样式（透明背景）
-        label_style = ("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; "
-                       "background: transparent; border: none; }")
+        label_style = (
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; "
+            "background: transparent; border: none; }"
+        )
 
         # 第一部分：获取和选择类型
         type_section = QWidget()
@@ -557,7 +610,8 @@ class GiftModule(BaseModule):
 
         # 卡号显示区域
         display_label = QLabel("卡号显示")
-        display_label.setStyleSheet("""
+        display_label.setStyleSheet(
+            """
             QLabel {
                 color: #B5BAC1;
                 font-size: 13px;
@@ -566,13 +620,15 @@ class GiftModule(BaseModule):
                 background: transparent;
                 border: none;
             }
-        """)
+        """
+        )
         card.content_layout.addWidget(display_label)
 
         self.card_display = QTextEdit()
         self.card_display.setReadOnly(True)
         self.card_display.setMaximumHeight(120)
-        self.card_display.setStyleSheet("""
+        self.card_display.setStyleSheet(
+            """
             QTextEdit {
                 background-color: #1E1F22;
                 color: #F2F3F5;
@@ -582,72 +638,87 @@ class GiftModule(BaseModule):
                 font-family: 'Consolas', 'Courier New', monospace;
                 font-size: 12px;
             }
-        """)
+        """
+        )
         card.content_layout.addWidget(self.card_display)
 
         return card
 
     # ========== 业务逻辑 ==========
+    def _validate_item_inputs(self, item_name: str, item_count: str) -> tuple[str, str]:
+        """验证道具输入
+
+        Raises:
+            ValueError: 当输入无效时
+        """
+        if not item_name:
+            raise ValueError("请输入道具名称")
+        if item_count and not item_count.isdigit():
+            raise ValueError("数量必须为纯数字")
+        return item_name, item_count
+
+    def _validate_gem_inputs(self, min_level: str, max_level: str) -> tuple[str, str]:
+        """验证宝石输入
+
+        Raises:
+            ValueError: 当输入无效时
+        """
+        if not min_level or not min_level.isdigit():
+            raise ValueError("请输入有效的最低等级")
+        if max_level and not max_level.isdigit():
+            raise ValueError("最高等级必须为纯数字")
+        return min_level, max_level
+
     def give_item(self):
-        """给予道具"""
+        """给予道具 - 重构后的简化版本"""
         char_id = self.get_character_id()
         if not char_id or not char_id.isdigit():
             self.show_error("请输入有效的角色ID")
             return
 
         item_name = self.item_name_input.text().strip()
-        if not item_name:
-            self.show_error("请输入道具名称")
-            return
-
         item_count = self.item_count_input.text().strip()
-        if item_count and not item_count.isdigit():
-            self.show_error("数量必须为纯数字")
-            return
-
         item_params = self.item_param_input.text().strip()
 
-        give_data = {"名称": item_name}
-        if item_count:
-            give_data["数量"] = item_count
-        if item_params:
-            give_data["参数"] = item_params
+        try:
+            item_name, item_count = self._validate_item_inputs(item_name, item_count)
 
-        self.send_command(9, "给予道具", {
-            "玩家id": char_id,
-            "给予数据": give_data
-        })
-        self.add_log(f"已发送给予道具请求: {char_id} - {item_name}")
+            give_data = {"名称": item_name}
+            if item_count:
+                give_data["数量"] = item_count
+            if item_params:
+                give_data["参数"] = item_params
+
+            self.send_command(9, "给予道具", {"玩家id": char_id, "给予数据": give_data})
+            self.add_log(f"已发送给予道具请求: {char_id} - {item_name}")
+
+        except ValueError as e:
+            self.show_error(str(e))
 
     def give_gem(self):
-        """给予宝石"""
+        """给予宝石 - 重构后的简化版本"""
         char_id = self.get_character_id()
         if not char_id or not char_id.isdigit():
             self.show_error("请输入有效的角色ID")
             return
 
         min_level = self.min_level_input.text().strip()
-        if not min_level or not min_level.isdigit():
-            self.show_error("请输入有效的最低等级")
-            return
-
         max_level = self.max_level_input.text().strip()
-        if max_level and not max_level.isdigit():
-            self.show_error("最高等级必须为纯数字")
-            return
 
-        give_data = {
-            "名称": self.gem_type.currentText(),
-            "最小等级": min_level
-        }
-        if max_level:
-            give_data["最大等级"] = max_level
+        try:
+            min_level, max_level = self._validate_gem_inputs(min_level, max_level)
 
-        self.send_command(9, "给予宝石", {
-            "玩家id": char_id,
-            "给予数据": give_data
-        })
-        self.add_log(f"已发送给予宝石请求: {char_id} - {self.gem_type.currentText()}")
+            give_data = {"名称": self.gem_type.currentText(), "最小等级": min_level}
+            if max_level:
+                give_data["最大等级"] = max_level
+
+            self.send_command(9, "给予宝石", {"玩家id": char_id, "给予数据": give_data})
+            self.add_log(
+                f"已发送给予宝石请求: {char_id} - {self.gem_type.currentText()}"
+            )
+
+        except ValueError as e:
+            self.show_error(str(e))
 
     def get_recharge_types(self):
         """获取充值类型"""
@@ -664,8 +735,20 @@ class GiftModule(BaseModule):
         self.send_command(9, "获取充值卡号", {"生成文件": selected_type})
         self.add_log(f"已发送获取充值卡号请求: {selected_type}")
 
+    def _validate_cdk_inputs(self, count: str, digits: str) -> tuple[str, str]:
+        """验证CDK输入
+
+        Raises:
+            ValueError: 当输入无效时
+        """
+        if count and not count.isdigit():
+            raise ValueError("数量必须为纯数字")
+        if digits and not digits.isdigit():
+            raise ValueError("位数必须为纯数字")
+        return count, digits
+
     def generate_cdk(self):
-        """生成CDK卡号"""
+        """生成CDK卡号 - 重构后的简化版本"""
         selected_type = self.recharge_type_selector.currentText()
         if not selected_type:
             self.show_error("请先选择充值类型")
@@ -674,24 +757,22 @@ class GiftModule(BaseModule):
         count = self.count_input.text().strip()
         digits = self.digits_input.text().strip()
 
-        if count and not count.isdigit():
-            self.show_error("数量必须为纯数字")
-            return
-        if digits and not digits.isdigit():
-            self.show_error("位数必须为纯数字")
-            return
+        try:
+            count, digits = self._validate_cdk_inputs(count, digits)
 
-        gen_data = {}
-        if count:
-            gen_data["数量"] = count
-        if digits:
-            gen_data["位数"] = digits
+            gen_data = {}
+            if count:
+                gen_data["数量"] = count
+            if digits:
+                gen_data["位数"] = digits
 
-        self.send_command(9, "生成CDK卡号", {
-            "生成数据": gen_data,
-            "生成文件": selected_type
-        })
-        self.add_log(f"已发送生成CDK请求: {selected_type}")
+            self.send_command(
+                9, "生成CDK卡号", {"生成数据": gen_data, "生成文件": selected_type}
+            )
+            self.add_log(f"已发送生成CDK请求: {selected_type}")
+
+        except ValueError as e:
+            self.show_error(str(e))
 
     def generate_custom_cdk(self):
         """生成自定义CDK"""
@@ -707,10 +788,9 @@ class GiftModule(BaseModule):
 
         gen_data = {"自定义": custom_content}
 
-        self.send_command(9, "生成自定义CDK卡号", {
-            "生成数据": gen_data,
-            "生成文件": selected_type
-        })
+        self.send_command(
+            9, "生成自定义CDK卡号", {"生成数据": gen_data, "生成文件": selected_type}
+        )
         self.add_log(f"已发送生成自定义CDK请求: {selected_type}")
 
     def new_recharge_type(self):
@@ -735,11 +815,10 @@ class GiftModule(BaseModule):
             self.show_error("请先选择要删除的类型")
             return
 
-        self.send_command(9, "删除充值类型", {
-            "生成文件": selected_type,
-            "生成卡号": type_name
-        })
-        self.add_log(f"已发送删除充值类型请求: {selected_type}")
+        self.send_command(
+            9, "删除充值卡号", {"生成文件": selected_type, "生成卡号": type_name}
+        )
+        self.add_log(f"已发送删除充值卡号请求: {selected_type}")
 
     def write_to_local(self):
         """写出到本地"""
@@ -754,11 +833,13 @@ class GiftModule(BaseModule):
 
         filename = f"卡号数据/{datetime.now().strftime('%Y%m%d_%H%M%S')}_获取的CDK.txt"
         try:
-            with open(filename, 'w', encoding='utf-8') as f:
+            with open(filename, "w", encoding="utf-8") as f:
                 for i, card in enumerate(self.card_numbers, 1):
                     f.write(f"第{i}个:{card}\n")
             self.add_log(f"已写出到本地: {filename}")
-            self.card_display.append(f"\n✅ 成功写出 {len(self.card_numbers)} 个卡号到: {filename}")
+            self.card_display.append(
+                f"\n✅ 成功写出 {len(self.card_numbers)} 个卡号到: {filename}"
+            )
         except Exception as e:
             self.add_log(f"写出失败: {e}")
             self.show_error(f"写出失败: {e}")
@@ -768,6 +849,79 @@ class GiftModule(BaseModule):
 
     def show_error(self, message: str):
         self.show_error_message(message)
+
+    def set_recharge_types(self, recharge_types: list):
+        """设置充值类型到下拉框"""
+        try:
+            print(f"[DEBUG] GiftModule 接收到 {len(recharge_types)} 个充值类型")
+
+            # 如果列表为空，不进行任何操作
+            if not recharge_types:
+                print("[DEBUG] 充值类型列表为空，保持当前下拉框内容")
+                return
+
+            # 保存当前选中的项
+            current_text = self.recharge_type_selector.currentText()
+            print(f"[DEBUG] 当前选中的充值类型: {current_text}")
+
+            # 清空现有选项
+            self.recharge_type_selector.clear()
+
+            # 添加新的充值类型选项
+            for recharge_type in recharge_types:
+                self.recharge_type_selector.addItem(recharge_type)
+                print(f"[DEBUG] 添加充值类型: {recharge_type}")
+
+            # 恢复之前选中的项（如果还存在）
+            if current_text:
+                index = self.recharge_type_selector.findText(current_text)
+                if index >= 0:
+                    self.recharge_type_selector.setCurrentIndex(index)
+                    print(f"[DEBUG] 恢复选中项: {current_text}")
+
+            # 存储充值类型列表
+            self.recharge_types = recharge_types
+
+            # 显示成功消息
+            self.card_display.append(f"\n✅ 成功加载 {len(recharge_types)} 个充值类型")
+
+            print(f"[DEBUG] 充值类型填充完成")
+
+        except Exception as e:
+            print(f"[ERROR] 设置充值类型失败: {e}")
+            import traceback
+
+            traceback.print_exc()
+
+    def set_card_numbers(self, card_numbers: list):
+        """设置卡号数据到卡号显示区域"""
+        try:
+            print(f"[DEBUG] GiftModule 接收到 {len(card_numbers)} 个卡号")
+
+            # 存储卡号列表
+            self.card_numbers = card_numbers
+
+            # 清空卡号显示区域
+            self.card_display.clear()
+
+            # 检查是否有有效数据
+            if not card_numbers:
+                self.card_display.append("❌ 没有获取到有效数据")
+                print("[DEBUG] 卡号列表为空")
+                return
+
+            # 显示卡号数据
+            self.card_display.append(f"📋 获取到 {len(card_numbers)} 个卡号：\n")
+            for i, card_number in enumerate(card_numbers, 1):
+                self.card_display.append(f"第{i}个: {card_number}")
+
+            print(f"[DEBUG] 卡号数据填充完成")
+
+        except Exception as e:
+            print(f"[ERROR] 设置卡号失败: {e}")
+            import traceback
+
+            traceback.print_exc()
 
     def set_client(self, client):
         super().set_client(client)

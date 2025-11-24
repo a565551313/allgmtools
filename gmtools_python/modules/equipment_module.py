@@ -11,10 +11,20 @@
 - 10: 定制词条 (4个境界: 优秀, 稀有, 传说, 神话)
 """
 
+from typing import Optional
+
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QLineEdit, QPushButton, QComboBox, QFrame,
-    QGridLayout, QScrollArea, QTextEdit, QTabWidget
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QComboBox,
+    QFrame,
+    QGridLayout,
+    QScrollArea,
+    QTabWidget,
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont
@@ -42,7 +52,8 @@ class DiscordButton(QPushButton):
         else:  # secondary
             bg, hover, pressed = "#4F545C", "#5D6269", "#484C54"
 
-        self.setStyleSheet(f"""
+        self.setStyleSheet(
+            f"""
             QPushButton {{
                 background-color: {bg};
                 color: white;
@@ -53,7 +64,8 @@ class DiscordButton(QPushButton):
             }}
             QPushButton:hover {{ background-color: {hover}; }}
             QPushButton:pressed {{ background-color: {pressed}; }}
-        """)
+        """
+        )
 
 
 class DiscordLineEdit(QLineEdit):
@@ -64,7 +76,8 @@ class DiscordLineEdit(QLineEdit):
         self.setPlaceholderText(placeholder)
         self.setFont(QFont("Microsoft YaHei", 10))
         self.setMinimumHeight(32)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QLineEdit {
                 background-color: #1E1F22;
                 color: #F2F3F5;
@@ -75,7 +88,8 @@ class DiscordLineEdit(QLineEdit):
             QLineEdit:hover { border: 1px solid #3F4147; }
             QLineEdit:focus { border: 1px solid #5865F2; }
             QLineEdit::placeholder { color: #5C5F66; }
-        """)
+        """
+        )
 
 
 class DiscordComboBox(QComboBox):
@@ -85,7 +99,8 @@ class DiscordComboBox(QComboBox):
         super().__init__(parent)
         self.setFont(QFont("Microsoft YaHei", 10))
         self.setMinimumHeight(28)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QComboBox {
                 background-color: #202225;
                 color: white;
@@ -122,7 +137,8 @@ class DiscordComboBox(QComboBox):
                 selection-background-color: #5865F2;
                 selection-color: white;
             }
-        """)
+        """
+        )
 
 
 class CompactInput(QWidget):
@@ -136,13 +152,15 @@ class CompactInput(QWidget):
 
         if label:
             lbl = QLabel(label)
-            lbl.setStyleSheet("""
+            lbl.setStyleSheet(
+                """
                 QLabel {
                     color: #B5BAC1;
                     font-size: 12px;
                     font-weight: 600;
                 }
-            """)
+            """
+            )
             layout.addWidget(lbl)
 
         self.input = DiscordLineEdit(placeholder)
@@ -165,12 +183,14 @@ class SectionCard(QFrame):
 
     def __init__(self, title="", subtitle="", parent=None):
         super().__init__(parent)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QFrame {
                 background-color: #2B2D31;
                 border-radius: 8px;
             }
-        """)
+        """
+        )
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
@@ -181,23 +201,27 @@ class SectionCard(QFrame):
             header.setSpacing(10)
 
             title_label = QLabel(title)
-            title_label.setStyleSheet("""
+            title_label.setStyleSheet(
+                """
                 QLabel {
                     color: #F2F3F5;
                     font-size: 16px;
                     font-weight: 700;
                 }
-            """)
+            """
+            )
             header.addWidget(title_label)
 
             if subtitle:
                 sub_label = QLabel(subtitle)
-                sub_label.setStyleSheet("""
+                sub_label.setStyleSheet(
+                    """
                     QLabel {
                         color: #949BA4;
                         font-size: 12px;
                     }
-                """)
+                """
+                )
                 header.addWidget(sub_label)
 
             header.addStretch()
@@ -218,44 +242,116 @@ class EquipmentModule(BaseModule):
         # 装备类型
         self.equipment_types = ["武器", "衣服", "头盔", "项链", "腰带", "鞋子"]
         self.equipment_fields = [
-            "等级", "气血", "魔法", "命中", "伤害", "防御", "速度",
-            "灵力", "体质", "魔力", "力量", "耐力", "敏捷", 
-            "特效", "特效2", "特技", "制造", "专用"
+            "等级",
+            "气血",
+            "魔法",
+            "命中",
+            "伤害",
+            "防御",
+            "速度",
+            "灵力",
+            "体质",
+            "魔力",
+            "力量",
+            "耐力",
+            "敏捷",
+            "特效",
+            "特效2",
+            "特技",
+            "制造",
+            "专用",
         ]
 
         # 灵饰
         self.ornament_parts = ["戒指", "手镯", "佩饰", "耳饰"]
         self.ornament_fields = [
-            "等级", "主属", "属性", "附加1", "附加2", "附加3", "附加4",
-            "数值1", "数值2", "数值3", "数值4", "特效", "制造"
+            "等级",
+            "主属",
+            "属性",
+            "附加1",
+            "附加2",
+            "附加3",
+            "附加4",
+            "数值1",
+            "数值2",
+            "数值3",
+            "数值4",
+            "特效",
+            "制造",
         ]
         self.ornament_attr_map = {
             "戒指": {
                 "主属": ["伤害", "防御"],
-                "附加": ["固定伤害", "法术伤害", "伤害", "封印命中等级", "法术暴击等级",
-                        "物理暴击等级", "狂暴等级", "穿刺等级", "法术伤害结果", "治疗能力", "速度"]
+                "附加": [
+                    "固定伤害",
+                    "法术伤害",
+                    "伤害",
+                    "封印命中等级",
+                    "法术暴击等级",
+                    "物理暴击等级",
+                    "狂暴等级",
+                    "穿刺等级",
+                    "法术伤害结果",
+                    "治疗能力",
+                    "速度",
+                ],
             },
             "手镯": {
                 "主属": ["封印命中等级", "抵抗封印等级"],
-                "附加": ["气血回复效果", "气血", "防御", "抗法术暴击等级", "格挡值",
-                        "法术防御", "抗物理暴击等级"]
+                "附加": [
+                    "气血回复效果",
+                    "气血",
+                    "防御",
+                    "抗法术暴击等级",
+                    "格挡值",
+                    "法术防御",
+                    "抗物理暴击等级",
+                ],
             },
             "佩饰": {
                 "主属": ["速度"],
-                "附加": ["气血回复效果", "气血", "防御", "抗法术暴击等级", "格挡值",
-                        "法术防御", "抗物理暴击等级"]
+                "附加": [
+                    "气血回复效果",
+                    "气血",
+                    "防御",
+                    "抗法术暴击等级",
+                    "格挡值",
+                    "法术防御",
+                    "抗物理暴击等级",
+                ],
             },
             "耳饰": {
                 "主属": ["法术伤害", "法术防御"],
-                "附加": ["固定伤害", "法术伤害", "伤害", "封印命中等级", "法术暴击等级",
-                        "物理暴击等级", "狂暴等级", "穿刺等级", "法术伤害结果", "治疗能力", "速度"]
-            }
+                "附加": [
+                    "固定伤害",
+                    "法术伤害",
+                    "伤害",
+                    "封印命中等级",
+                    "法术暴击等级",
+                    "物理暴击等级",
+                    "狂暴等级",
+                    "穿刺等级",
+                    "法术伤害结果",
+                    "治疗能力",
+                    "速度",
+                ],
+            },
         }
 
         # 宝宝装备
         self.pet_equip_types = ["护腕", "项圈", "铠甲"]
         self.pet_equip_fields = ["等级", "属性", "属性1", "属性2", "特效"]
-        self.sub_attrs = ["伤害", "灵力", "敏捷", "耐力", "体质", "力量", "魔力", "气血", "魔法"]
+        self.sub_attrs = [
+            "伤害",
+            "灵力",
+            "敏捷",
+            "耐力",
+            "体质",
+            "力量",
+            "魔力",
+            "气血",
+            "魔法",
+        ]
 
         # 词条
         self.affix_fields = ["境界", "词条1", "词条2", "词条3"]
@@ -265,12 +361,12 @@ class EquipmentModule(BaseModule):
         self.main_window = main_window
 
     def get_character_id(self) -> str:
-        if self.main_window and hasattr(self.main_window, 'get_player_id'):
+        if self.main_window and hasattr(self.main_window, "get_player_id"):
             return self.main_window.get_player_id()
         return ""
 
     def validate_character_id(self) -> bool:
-        if self.main_window and hasattr(self.main_window, 'validate_player_id'):
+        if self.main_window and hasattr(self.main_window, "validate_player_id"):
             result = self.main_window.validate_player_id()
             if not result:
                 player_id = self.main_window.get_player_id()
@@ -297,22 +393,26 @@ class EquipmentModule(BaseModule):
         title_layout.setSpacing(16)
 
         title = QLabel("⚔️ 装备定制中心")
-        title.setStyleSheet("""
+        title.setStyleSheet(
+            """
             QLabel {
                 color: #F2F3F5;
                 font-size: 24px;
                 font-weight: 700;
             }
-        """)
+        """
+        )
         title_layout.addWidget(title)
 
         subtitle = QLabel("定制装备、灵饰、宝宝装备和词条")
-        subtitle.setStyleSheet("""
+        subtitle.setStyleSheet(
+            """
             QLabel {
                 color: #949BA4;
                 font-size: 14px;
             }
-        """)
+        """
+        )
         title_layout.addWidget(subtitle)
         title_layout.addStretch()
 
@@ -320,7 +420,8 @@ class EquipmentModule(BaseModule):
 
         # 选项卡
         self.tab_widget = QTabWidget()
-        self.tab_widget.setStyleSheet("""
+        self.tab_widget.setStyleSheet(
+            """
             QTabWidget::pane {
                 background-color: #2B2D31;
                 border: 1px solid #1E1F22;
@@ -345,7 +446,8 @@ class EquipmentModule(BaseModule):
                 background-color: #32353B;
                 color: #DCDDDE;
             }
-        """)
+        """
+        )
 
         # 创建各选项卡
         self._create_equipment_tab()
@@ -360,7 +462,8 @@ class EquipmentModule(BaseModule):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setStyleSheet("""
+        scroll.setStyleSheet(
+            """
             QScrollArea {
                 background: transparent;
                 border: none;
@@ -377,7 +480,8 @@ class EquipmentModule(BaseModule):
             }
             QScrollBar::handle:vertical:hover { background: #232428; }
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-        """)
+        """
+        )
         scroll.setWidget(inner)
         return scroll
 
@@ -417,14 +521,18 @@ class EquipmentModule(BaseModule):
         type_row.setSpacing(10)
 
         type_lbl = QLabel("选择类型")
-        type_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; }")
+        type_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; }"
+        )
         type_row.addWidget(type_lbl)
 
         self.equipment_type_combo = DiscordComboBox()
         # 移除可编辑属性，变为纯下拉选择框
         self.equipment_type_combo.setEditable(False)  # 改为False，不允许编辑
         # 添加装备类型选项
-        self.equipment_type_combo.addItems(["武器", "衣服", "头盔", "项链", "腰带", "鞋子"])
+        self.equipment_type_combo.addItems(
+            ["武器", "衣服", "头盔", "项链", "腰带", "鞋子"]
+        )
         self.equipment_type_combo.setMinimumWidth(150)
         # 可选：设置默认选中第一项
         self.equipment_type_combo.setCurrentIndex(0)  # 默认选中"武器"
@@ -453,7 +561,8 @@ class EquipmentModule(BaseModule):
         # 提示信息
         tip = QLabel("💡 等级和类型必填，其他字段可选。特效、特技、制造、专用支持粘贴")
         tip.setWordWrap(True)
-        tip.setStyleSheet("""
+        tip.setStyleSheet(
+            """
             QLabel {
                 color: #949BA4;
                 font-size: 11px;
@@ -461,7 +570,8 @@ class EquipmentModule(BaseModule):
                 border-radius: 4px;
                 padding: 8px;
             }
-        """)
+        """
+        )
         content_layout.addWidget(tip)
 
         scroll = self._make_scroll(content)
@@ -504,7 +614,9 @@ class EquipmentModule(BaseModule):
         part_row.setSpacing(10)
 
         part_lbl = QLabel("选择部位")
-        part_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; }")
+        part_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; }"
+        )
         part_row.addWidget(part_lbl)
 
         self.ornament_part_combo = DiscordComboBox()
@@ -512,7 +624,9 @@ class EquipmentModule(BaseModule):
         self.ornament_part_combo.setEditable(False)  # 禁止编辑
         # 添加灵饰部位选项（不带图标）
         self.ornament_part_combo.addItems(["戒指", "手镯", "佩饰", "耳饰"])
-        self.ornament_part_combo.currentTextChanged.connect(self.on_ornament_part_changed)
+        self.ornament_part_combo.currentTextChanged.connect(
+            self.on_ornament_part_changed
+        )
         self.ornament_part_combo.setMinimumWidth(150)
         # 默认选中第一项
         self.ornament_part_combo.setCurrentIndex(0)
@@ -530,10 +644,19 @@ class EquipmentModule(BaseModule):
 
         self.ornament_inputs = {}
         # 只创建数值相关的输入框（等级、属性、数值1-4、特效、制造）
-        display_fields = ["等级", "属性", "数值1", "数值2", "数值3", "数值4", "特效", "制造"]
+        display_fields = [
+            "等级",
+            "属性",
+            "数值1",
+            "数值2",
+            "数值3",
+            "数值4",
+            "特效",
+            "制造",
+        ]
         for i, field in enumerate(display_fields):
             # 8列布局
-            r, c = divmod(i, 8)  
+            r, c = divmod(i, 8)
             inp = CompactInput(field, f"{field}", 90)  # 宽度调整为90
             grid.addWidget(inp, r, c)
             self.ornament_inputs[field] = inp
@@ -547,26 +670,30 @@ class EquipmentModule(BaseModule):
 
         # 创建主属和4个附加属性的组合框
         attr_combos = []
-        
+
         # 主属
         main_lbl = QLabel("主属")
-        main_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }")
+        main_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }"
+        )
         self.main_attr_combo = DiscordComboBox()
         self.main_attr_combo.setMaximumWidth(130)  # 宽度设置为90
-        select_grid.addWidget(main_lbl, 0, 0)  
-        select_grid.addWidget(self.main_attr_combo, 1, 0)  
+        select_grid.addWidget(main_lbl, 0, 0)
+        select_grid.addWidget(self.main_attr_combo, 1, 0)
 
         # 附加1-4 - 5列布局
         self.add_attr_combos = []
         for i in range(1, 5):
             lbl = QLabel(f"附加{i}")
-            lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }")
+            lbl.setStyleSheet(
+                "QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }"
+            )
             combo = DiscordComboBox()
             combo.setMaximumWidth(170)  # 宽度设置为90
             select_grid.addWidget(lbl, 0, i)  # 第0行，第i列
             select_grid.addWidget(combo, 1, i)  # 第1行，第i列
             self.add_attr_combos.append(combo)
-            setattr(self, f'add_attr{i}_combo', combo)
+            setattr(self, f"add_attr{i}_combo", combo)
 
         attr_card.content_layout.addLayout(select_grid)
         content_layout.addWidget(attr_card)
@@ -574,7 +701,8 @@ class EquipmentModule(BaseModule):
         # 提示
         tip = QLabel("💡 等级、部位和主属数值必填。附加属性根据选择的部位自动更新")
         tip.setWordWrap(True)
-        tip.setStyleSheet("""
+        tip.setStyleSheet(
+            """
             QLabel {
                 color: #949BA4;
                 font-size: 11px;
@@ -582,13 +710,17 @@ class EquipmentModule(BaseModule):
                 border-radius: 4px;
                 padding: 8px;
             }
-        """)
+        """
+        )
         content_layout.addWidget(tip)
 
         scroll = self._make_scroll(content)
         layout.addWidget(scroll)
 
         self.tab_widget.addTab(tab, "💍 灵饰定制")
+
+        # 手动触发一次部位选择事件，确保初始状态正确
+        self.on_ornament_part_changed(self.ornament_part_combo.currentText())
 
     def _create_pet_equip_tab(self):
         """创建宝宝装备选项卡"""
@@ -625,7 +757,9 @@ class EquipmentModule(BaseModule):
         type_row.setSpacing(10)
 
         type_lbl = QLabel("选择类型")
-        type_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; }")
+        type_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; }"
+        )
         type_row.addWidget(type_lbl)
 
         self.pet_equip_type_combo = DiscordComboBox()
@@ -633,7 +767,9 @@ class EquipmentModule(BaseModule):
         self.pet_equip_type_combo.setEditable(False)  # 禁止编辑
         # 添加宝宝装备选项（不带图标）
         self.pet_equip_type_combo.addItems(["护腕", "项圈", "铠甲"])
-        self.pet_equip_type_combo.currentTextChanged.connect(self.on_pet_equip_type_changed)
+        self.pet_equip_type_combo.currentTextChanged.connect(
+            self.on_pet_equip_type_changed
+        )
         self.pet_equip_type_combo.setMinimumWidth(150)
         # 默认选中第一项
         self.pet_equip_type_combo.setCurrentIndex(0)
@@ -664,7 +800,9 @@ class EquipmentModule(BaseModule):
         sub_row.setSpacing(12)
 
         sub_lbl1 = QLabel("副属性1")
-        sub_lbl1.setStyleSheet("QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }")
+        sub_lbl1.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }"
+        )
         self.sub_attr1_combo = DiscordComboBox()
         self.sub_attr1_combo.addItems(self.sub_attrs)
         self.sub_attr1_combo.setMaximumWidth(100)  # 宽度100
@@ -672,7 +810,9 @@ class EquipmentModule(BaseModule):
         sub_row.addWidget(self.sub_attr1_combo)
 
         sub_lbl2 = QLabel("副属性2")
-        sub_lbl2.setStyleSheet("QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }")
+        sub_lbl2.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }"
+        )
         self.sub_attr2_combo = DiscordComboBox()
         self.sub_attr2_combo.addItems(self.sub_attrs)
         self.sub_attr2_combo.setMaximumWidth(100)  # 宽度100
@@ -692,7 +832,8 @@ class EquipmentModule(BaseModule):
             "副属性可选2项且不可重复。特效说明：<1或无级别>=无级别 <2>=绑定 <3>=绑定+无级别 其他=无级别+强化打造"
         )
         tip.setWordWrap(True)
-        tip.setStyleSheet("""
+        tip.setStyleSheet(
+            """
             QLabel {
                 color: #949BA4;
                 font-size: 11px;
@@ -700,7 +841,8 @@ class EquipmentModule(BaseModule):
                 border-radius: 4px;
                 padding: 8px;
             }
-        """)
+        """
+        )
         content_layout.addWidget(tip)
 
         scroll = self._make_scroll(content)
@@ -743,14 +885,18 @@ class EquipmentModule(BaseModule):
         select_row.setSpacing(10)
 
         select_lbl = QLabel("装备类型")
-        select_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; }")
+        select_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 13px; font-weight: 600; }"
+        )
         select_row.addWidget(select_lbl)
 
         self.affix_equip_type_combo = DiscordComboBox()
         # 设置为不可编辑的下拉选择框
         self.affix_equip_type_combo.setEditable(False)  # 禁止编辑
         # 添加装备选项（不带图标）
-        self.affix_equip_type_combo.addItems(["武器", "铠甲", "项链", "头盔", "腰带", "鞋子"])
+        self.affix_equip_type_combo.addItems(
+            ["武器", "铠甲", "项链", "头盔", "腰带", "鞋子"]
+        )
         self.affix_equip_type_combo.setMinimumWidth(150)
         # 默认选中第一项
         self.affix_equip_type_combo.setCurrentIndex(0)
@@ -770,7 +916,7 @@ class EquipmentModule(BaseModule):
 
         # 所有词条字段（境界、词条1-3、数值1-3）一共7个
         all_affix_fields = self.affix_fields + self.affix_value_fields
-        
+
         # 8列布局
         for i, field in enumerate(all_affix_fields):
             inp = CompactInput(field, f"{field}", 90)  # 宽度调整为90
@@ -785,7 +931,9 @@ class EquipmentModule(BaseModule):
         mythic_row.setSpacing(10)
 
         mythic_lbl = QLabel("神话词条")
-        mythic_lbl.setStyleSheet("QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }")
+        mythic_lbl.setStyleSheet(
+            "QLabel { color: #B5BAC1; font-size: 12px; font-weight: 600; }"
+        )
         mythic_row.addWidget(mythic_lbl)
 
         self.mythic_affix_input = DiscordLineEdit("神话词条")
@@ -803,7 +951,8 @@ class EquipmentModule(BaseModule):
             "数值1必填，其他可选"
         )
         tip.setWordWrap(True)
-        tip.setStyleSheet("""
+        tip.setStyleSheet(
+            """
             QLabel {
                 color: #949BA4;
                 font-size: 11px;
@@ -811,7 +960,8 @@ class EquipmentModule(BaseModule):
                 border-radius: 4px;
                 padding: 8px;
             }
-        """)
+        """
+        )
         content_layout.addWidget(tip)
 
         scroll = self._make_scroll(content)
@@ -841,21 +991,25 @@ class EquipmentModule(BaseModule):
             return
         self.send_command(4, "获取角色装备", {"玩家id": self.get_character_id()})
 
-    def send_equipment(self):
-        """发送装备"""
-        if not self.validate_character_id():
-            return
+    def _validate_equipment_inputs(
+        self, level: str, equip_type: str
+    ) -> tuple[str, str]:
+        """验证装备输入
 
-        level = self.equipment_inputs["等级"].text().strip()
-        equip_type = self.equipment_type_combo.currentText()
+        Returns:
+            元组(等级, 装备类型)
 
+        Raises:
+            ValueError: 当输入无效时
+        """
         if not level or not level.isdigit():
-            self.show_error_message("请输入有效的装备等级")
-            return
+            raise ValueError("请输入有效的装备等级")
         if not equip_type:
-            self.show_error_message("请选择装备类型")
-            return
+            raise ValueError("请选择装备类型")
+        return level, equip_type
 
+    def _collect_equipment_data(self, level: str, equip_type: str) -> dict:
+        """收集装备数据"""
         equipment_data = {"等级": level, "类型": equip_type}
         for field in self.equipment_fields:
             if field == "等级":
@@ -863,14 +1017,31 @@ class EquipmentModule(BaseModule):
             value = self.equipment_inputs[field].text().strip()
             if value:
                 equipment_data[field] = value
+        return equipment_data
 
-        self.send_command(4, "发送装备", {
-            "玩家id": self.get_character_id(),
-            "装备数据": equipment_data
-        })
+    def send_equipment(self):
+        """发送装备 - 重构后的简化版本"""
+        if not self.validate_character_id():
+            return
 
-        for inp in self.equipment_inputs.values():
-            inp.clear()
+        level = self.equipment_inputs["等级"].text().strip()
+        equip_type = self.equipment_type_combo.currentText()
+
+        try:
+            level, equip_type = self._validate_equipment_inputs(level, equip_type)
+            equipment_data = self._collect_equipment_data(level, equip_type)
+
+            self.send_command(
+                4,
+                "发送装备",
+                {"玩家id": self.get_character_id(), "装备数据": equipment_data},
+            )
+
+            for inp in self.equipment_inputs.values():
+                inp.clear()
+
+        except ValueError as e:
+            self.show_error_message(str(e))
 
     def get_ornament(self):
         """获取灵饰"""
@@ -878,8 +1049,70 @@ class EquipmentModule(BaseModule):
             return
         self.send_command(5, "获取角色灵饰", {"玩家id": self.get_character_id()})
 
+    def _validate_ornament_inputs(
+        self, level: str, part: str, attr_value: str
+    ) -> tuple[str, str, str]:
+        """
+        验证灵饰输入
+
+        Returns:
+            元组(等级, 部位, 属性值)
+
+        Raises:
+            ValueError: 当输入无效时
+        """
+        if not level or not level.isdigit():
+            raise ValueError("请输入有效的灵饰等级")
+        if not part:
+            raise ValueError("请选择灵饰部位")
+        if not attr_value or not attr_value.isdigit():
+            raise ValueError("请输入有效的主属数值")
+        return level, part, attr_value
+
+    def _collect_main_attr(self) -> Optional[str]:
+        """收集主属性"""
+        main_attr = self.main_attr_combo.currentText()
+        return main_attr if main_attr else None
+
+    def _collect_other_fields(self) -> dict:
+        """收集其他字段数据"""
+        data = {}
+        for field in self.ornament_fields:
+            if field in ["部位"]:
+                continue
+            value = self.ornament_inputs.get(field, CompactInput()).text().strip()
+            if value:
+                data[field] = value
+        return data
+
+    def _collect_additional_attrs(self) -> dict:
+        """收集附加属性"""
+        data = {}
+        for i, combo in enumerate(self.add_attr_combos, 1):
+            attr = combo.currentText()
+            if attr:
+                data[f"附加{i}"] = attr
+        return data
+
+    def _collect_ornament_data(self, part: str, level: str) -> dict:
+        """收集灵饰数据 - 重构后的简化版本"""
+        ornament_data = {"部位": part, "等级": level}
+
+        # 主属
+        main_attr = self._collect_main_attr()
+        if main_attr:
+            ornament_data["主属"] = main_attr
+
+        # 其他属性字段
+        ornament_data.update(self._collect_other_fields())
+
+        # 附加属性
+        ornament_data.update(self._collect_additional_attrs())
+
+        return ornament_data
+
     def send_ornament(self):
-        """发送灵饰"""
+        """发送灵饰 - 重构后的简化版本"""
         if not self.validate_character_id():
             return
 
@@ -887,43 +1120,28 @@ class EquipmentModule(BaseModule):
         part = self.ornament_part_combo.currentText()
         attr_value = self.ornament_inputs["属性"].text().strip()
 
-        if not level or not level.isdigit():
-            self.show_error_message("请输入有效的灵饰等级")
-            return
-        if not part:
-            self.show_error_message("请选择灵饰部位")
-            return
-        if not attr_value or not attr_value.isdigit():
-            self.show_error_message("请输入有效的主属数值")
-            return
+        try:
+            # 验证输入
+            level, part, attr_value = self._validate_ornament_inputs(
+                level, part, attr_value
+            )
 
-        ornament_data = {"部位": part, "等级": level}
+            # 收集数据
+            ornament_data = self._collect_ornament_data(part, level)
 
-        # 主属
-        main_attr = self.main_attr_combo.currentText()
-        if main_attr:
-            ornament_data["主属"] = main_attr
+            # 发送命令
+            self.send_command(
+                5,
+                "发送灵饰",
+                {"玩家id": self.get_character_id(), "灵饰数据": ornament_data},
+            )
 
-        for field in self.ornament_fields:
-            if field in ["部位"]:
-                continue
-            value = self.ornament_inputs.get(field, CompactInput()).text().strip()
-            if value:
-                ornament_data[field] = value
+            # 清空输入
+            for inp in self.ornament_inputs.values():
+                inp.clear()
 
-        # 附加属性
-        for i, combo in enumerate(self.add_attr_combos, 1):
-            attr = combo.currentText()
-            if attr:
-                ornament_data[f"附加{i}"] = attr
-
-        self.send_command(5, "发送灵饰", {
-            "玩家id": self.get_character_id(),
-            "灵饰数据": ornament_data
-        })
-
-        for inp in self.ornament_inputs.values():
-            inp.clear()
+        except ValueError as e:
+            self.show_error_message(str(e))
 
     def get_pet_equipment(self):
         """获取宝宝装备"""
@@ -931,31 +1149,37 @@ class EquipmentModule(BaseModule):
             return
         self.send_command(8, "获取宝宝装备", {"玩家id": self.get_character_id()})
 
-    def send_pet_equipment(self):
-        """发送宝宝装备"""
-        if not self.validate_character_id():
-            return
+    def _validate_pet_equipment_inputs(
+        self, level: str, equip_type: str, attr_value: str
+    ) -> tuple[str, str, str]:
+        """
+        验证宝宝装备输入
 
-        level = self.pet_equip_inputs["等级"].text().strip()
-        equip_type = self.pet_equip_type_combo.currentText()
-        attr_value = self.pet_equip_inputs["属性"].text().strip()
+        Returns:
+            元组(等级, 装备类型, 属性值)
 
+        Raises:
+            ValueError: 当输入无效时
+        """
         if not level or not level.isdigit():
-            self.show_error_message("请输入有效的等级")
-            return
+            raise ValueError("请输入有效的等级")
         if not equip_type:
-            self.show_error_message("请选择装备类型")
-            return
+            raise ValueError("请选择装备类型")
         if not attr_value or not attr_value.isdigit():
-            self.show_error_message("请输入有效的主属数值")
-            return
+            raise ValueError("请输入有效的主属数值")
+        return level, equip_type, attr_value
 
+    def _collect_pet_equipment_data(self, equip_type: str, level: str) -> dict:
+        """收集宝宝装备数据"""
         pet_equip_data = {"类型": equip_type, "等级": level}
+
+        # 收集基本字段
         for field in self.pet_equip_fields:
             value = self.pet_equip_inputs[field].text().strip()
             if value:
                 pet_equip_data[field] = value
 
+        # 收集附加属性
         sub1 = self.sub_attr1_combo.currentText()
         sub2 = self.sub_attr2_combo.currentText()
         if sub1:
@@ -963,13 +1187,39 @@ class EquipmentModule(BaseModule):
         if sub2:
             pet_equip_data["属性2"] = sub2
 
-        self.send_command(8, "定制宝宝装备", {
-            "玩家id": self.get_character_id(),
-            "装备数据": pet_equip_data
-        })
+        return pet_equip_data
 
-        for inp in self.pet_equip_inputs.values():
-            inp.clear()
+    def send_pet_equipment(self):
+        """发送宝宝装备 - 重构后的简化版本"""
+        if not self.validate_character_id():
+            return
+
+        level = self.pet_equip_inputs["等级"].text().strip()
+        equip_type = self.pet_equip_type_combo.currentText()
+        attr_value = self.pet_equip_inputs["属性"].text().strip()
+
+        try:
+            # 验证输入
+            level, equip_type, attr_value = self._validate_pet_equipment_inputs(
+                level, equip_type, attr_value
+            )
+
+            # 收集数据
+            pet_equip_data = self._collect_pet_equipment_data(equip_type, level)
+
+            # 发送命令
+            self.send_command(
+                8,
+                "定制宝宝装备",
+                {"玩家id": self.get_character_id(), "装备数据": pet_equip_data},
+            )
+
+            # 清空输入
+            for inp in self.pet_equip_inputs.values():
+                inp.clear()
+
+        except ValueError as e:
+            self.show_error_message(str(e))
 
     def get_affix(self):
         """获取词条"""
@@ -977,31 +1227,63 @@ class EquipmentModule(BaseModule):
             return
         self.send_command(10, "获取装备词条", {"玩家id": self.get_character_id()})
 
-    def send_affix(self):
-        """修改词条"""
+    def _validate_character_for_affix(self) -> str:
+        """验证角色ID并返回
+        
+        Returns:
+            str: 角色ID
+            
+        Raises:
+            ValueError: 当角色ID无效时
+        """
         if not self.validate_character_id():
-            return
+            raise ValueError("角色ID验证失败")
+        return self.get_character_id()
 
+    def _collect_affix_data(self) -> dict:
+        """收集词条数据
+        
+        Returns:
+            dict: 词条数据字典
+            
+        Raises:
+            ValueError: 当装备类型未选择时
+        """
         equip_type = self.affix_equip_type_combo.currentText()
         if not equip_type:
-            self.show_error_message("请选择装备类型")
-            return
+            raise ValueError("请选择装备类型")
 
         affix_data = {"类型": equip_type}
+
+        # 收集常规词条
         for field in self.affix_fields + self.affix_value_fields:
             value = self.affix_inputs[field].text().strip()
             if value:
                 affix_data[field] = value
 
+        # 收集神话词条
         mythic = self.mythic_affix_input.text().strip()
         if mythic:
             affix_data["神话词条"] = mythic
 
-        self.send_command(10, "装备词条", {
-            "玩家id": self.get_character_id(),
-            "修改数据": affix_data
-        })
+        return affix_data
 
+    def _clear_affix_inputs(self):
+        """清空词条输入框"""
         for inp in self.affix_inputs.values():
             inp.clear()
         self.mythic_affix_input.clear()
+
+    def send_affix(self):
+        """修改词条 - 优化版本"""
+        try:
+            char_id = self._validate_character_for_affix()
+            affix_data = self._collect_affix_data()
+
+            self.send_command(
+                10, "装备词条", {"玩家id": char_id, "修改数据": affix_data}
+            )
+            self._clear_affix_inputs()
+
+        except ValueError as e:
+            self.show_error_message(str(e))

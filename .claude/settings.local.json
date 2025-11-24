@@ -24,7 +24,13 @@
       "Bash(killall:*)",
       "Bash(git checkout:*)",
       "Bash(pkill:*)",
-      "Bash(chmod:*)"
+      "Bash(chmod:*)",
+      "Bash(claude mcp add:*)",
+      "Bash(claude mcp list:*)",
+      "Bash(uvx:*)",
+      "mcp__serena__get_current_config",
+      "mcp__serena__check_onboarding_performed",
+      "mcp__serena__list_dir"
     ],
     "deny": [],
     "ask": []

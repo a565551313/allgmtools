@@ -6,8 +6,17 @@
 """
 
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QGridLayout, QFrame, QTabWidget, QComboBox, QScrollArea
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QGridLayout,
+    QFrame,
+    QTabWidget,
+    QComboBox,
+    QScrollArea,
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont
@@ -39,7 +48,8 @@ class DiscordButton(QPushButton):
 
         text_color = "#313338" if self.color_type == "warning" else "white"
 
-        self.setStyleSheet(f"""
+        self.setStyleSheet(
+            f"""
             QPushButton {{
                 background-color: {bg};
                 color: {text_color};
@@ -50,7 +60,8 @@ class DiscordButton(QPushButton):
             }}
             QPushButton:hover {{ background-color: {hover}; }}
             QPushButton:pressed {{ background-color: {pressed}; }}
-        """)
+        """
+        )
 
 
 class DiscordLineEdit(QLineEdit):
@@ -61,7 +72,8 @@ class DiscordLineEdit(QLineEdit):
         self.setPlaceholderText(placeholder)
         self.setFont(QFont("Microsoft YaHei", 10))
         self.setMinimumHeight(32)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QLineEdit {
                 background-color: #1E1F22;
                 color: #F2F3F5;
@@ -72,7 +84,8 @@ class DiscordLineEdit(QLineEdit):
             QLineEdit:hover { border: 1px solid #3F4147; }
             QLineEdit:focus { border: 1px solid #5865F2; }
             QLineEdit::placeholder { color: #5C5F66; }
-        """)
+        """
+        )
 
 
 class DiscordComboBox(QComboBox):
@@ -82,7 +95,8 @@ class DiscordComboBox(QComboBox):
         super().__init__(parent)
         self.setFont(QFont("Microsoft YaHei", 10))
         self.setMinimumHeight(28)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QComboBox {
                 background-color: #202225;
                 color: white;
@@ -119,7 +133,8 @@ class DiscordComboBox(QComboBox):
                 selection-background-color: #5865F2;
                 selection-color: white;
             }
-        """)
+        """
+        )
 
 
 class CategoryCard(QFrame):
@@ -127,13 +142,15 @@ class CategoryCard(QFrame):
 
     def __init__(self, title="", icon="", color="#5865F2", parent=None):
         super().__init__(parent)
-        self.setStyleSheet(f"""
+        self.setStyleSheet(
+            f"""
             QFrame {{
                 background-color: #2B2D31;
                 border-radius: 8px;
                 border-left: 4px solid {color};
             }}
-        """)
+        """
+        )
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 12, 16, 12)
@@ -145,13 +162,15 @@ class CategoryCard(QFrame):
             header.setSpacing(8)
 
             title_label = QLabel(f"{icon} {title}" if icon else title)
-            title_label.setStyleSheet(f"""
+            title_label.setStyleSheet(
+                f"""
                 QLabel {{
                     color: {color};
                     font-size: 14px;
                     font-weight: 700;
                 }}
-            """)
+            """
+            )
             header.addWidget(title_label)
             header.addStretch()
 
@@ -171,7 +190,8 @@ class CompactButton(QPushButton):
         self.setMinimumHeight(32)
         self.setMinimumWidth(90)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QPushButton {
                 background-color: #383A40;
                 color: #DCDDDE;
@@ -187,7 +207,8 @@ class CompactButton(QPushButton):
             QPushButton:pressed {
                 background-color: #4752C4;
             }
-        """)
+        """
+        )
 
 
 class InputRow(QWidget):
@@ -202,13 +223,15 @@ class InputRow(QWidget):
         if label:
             lbl = QLabel(label)
             lbl.setMinimumWidth(70)
-            lbl.setStyleSheet("""
+            lbl.setStyleSheet(
+                """
                 QLabel {
                     color: #B5BAC1;
                     font-size: 13px;
                     font-weight: 600;
                 }
-            """)
+            """
+            )
             layout.addWidget(lbl)
 
         self.input = DiscordLineEdit(placeholder)
@@ -237,12 +260,12 @@ class AccountRechargeModule(BaseModule):
         self.main_window = main_window
 
     def get_character_id(self) -> str:
-        if self.main_window and hasattr(self.main_window, 'get_player_id'):
+        if self.main_window and hasattr(self.main_window, "get_player_id"):
             return self.main_window.get_player_id()
         return ""
 
     def validate_character_id(self) -> bool:
-        if self.main_window and hasattr(self.main_window, 'validate_player_id'):
+        if self.main_window and hasattr(self.main_window, "validate_player_id"):
             return self.main_window.validate_player_id()
         return False
 
@@ -261,22 +284,26 @@ class AccountRechargeModule(BaseModule):
         title_layout.setSpacing(16)
 
         title = QLabel("💳 账号充值管理")
-        title.setStyleSheet("""
+        title.setStyleSheet(
+            """
             QLabel {
                 color: #F2F3F5;
                 font-size: 24px;
                 font-weight: 700;
             }
-        """)
+        """
+        )
         title_layout.addWidget(title)
 
         subtitle = QLabel("管理玩家账号与充值服务")
-        subtitle.setStyleSheet("""
+        subtitle.setStyleSheet(
+            """
             QLabel {
                 color: #949BA4;
                 font-size: 14px;
             }
-        """)
+        """
+        )
         title_layout.addWidget(subtitle)
         title_layout.addStretch()
 
@@ -306,7 +333,8 @@ class AccountRechargeModule(BaseModule):
 
         # 选项卡
         self.tab_widget = QTabWidget()
-        self.tab_widget.setStyleSheet("""
+        self.tab_widget.setStyleSheet(
+            """
             QTabWidget::pane {
                 background-color: transparent;
                 border: none;
@@ -328,7 +356,8 @@ class AccountRechargeModule(BaseModule):
                 background-color: #383A40;
                 color: #DCDDDE;
             }
-        """)
+        """
+        )
 
         self._create_recharge_operations()
         self._create_account_operations()
@@ -343,12 +372,14 @@ class AccountRechargeModule(BaseModule):
     def _create_recharge_control(self):
         """创建充值控制面板"""
         frame = QFrame()
-        frame.setStyleSheet("""
+        frame.setStyleSheet(
+            """
             QFrame {
                 background-color: #2B2D31;
                 border-radius: 10px;
             }
-        """)
+        """
+        )
 
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(20, 16, 20, 16)
@@ -356,13 +387,15 @@ class AccountRechargeModule(BaseModule):
 
         # 标题
         title = QLabel("💰 充值控制")
-        title.setStyleSheet("""
+        title.setStyleSheet(
+            """
             QLabel {
                 color: #F2F3F5;
                 font-size: 16px;
                 font-weight: 700;
             }
-        """)
+        """
+        )
         layout.addWidget(title)
 
         # 充值金额
@@ -396,10 +429,14 @@ class AccountRechargeModule(BaseModule):
         bagua_grid.setSpacing(6)
 
         self.bagua_buttons = [
-            ("乾", self.on_bagua_qian), ("巽", self.on_bagua_xun),
-            ("坎", self.on_bagua_kan), ("艮", self.on_bagua_gen),
-            ("坤", self.on_bagua_kun), ("震", self.on_bagua_zhen),
-            ("离", self.on_bagua_li), ("兑", self.on_bagua_dui)
+            ("乾", self.on_bagua_qian),
+            ("巽", self.on_bagua_xun),
+            ("坎", self.on_bagua_kan),
+            ("艮", self.on_bagua_gen),
+            ("坤", self.on_bagua_kun),
+            ("震", self.on_bagua_zhen),
+            ("离", self.on_bagua_li),
+            ("兑", self.on_bagua_dui),
         ]
 
         for i, (text, callback) in enumerate(self.bagua_buttons):
@@ -416,12 +453,14 @@ class AccountRechargeModule(BaseModule):
     def _create_account_control(self):
         """创建账号控制面板"""
         frame = QFrame()
-        frame.setStyleSheet("""
+        frame.setStyleSheet(
+            """
             QFrame {
                 background-color: #2B2D31;
                 border-radius: 10px;
             }
-        """)
+        """
+        )
 
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(20, 16, 20, 16)
@@ -429,13 +468,15 @@ class AccountRechargeModule(BaseModule):
 
         # 标题
         title = QLabel("👤 账号控制")
-        title.setStyleSheet("""
+        title.setStyleSheet(
+            """
             QLabel {
                 color: #F2F3F5;
                 font-size: 16px;
                 font-weight: 700;
             }
-        """)
+        """
+        )
         layout.addWidget(title)
 
         # 账号输入
@@ -477,7 +518,8 @@ class AccountRechargeModule(BaseModule):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setStyleSheet("""
+        scroll.setStyleSheet(
+            """
             QScrollArea {
                 background: transparent;
                 border: none;
@@ -494,7 +536,8 @@ class AccountRechargeModule(BaseModule):
             }
             QScrollBar::handle:vertical:hover { background: #232428; }
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-        """)
+        """
+        )
 
         content = QWidget()
         layout = QVBoxLayout(content)
@@ -502,43 +545,59 @@ class AccountRechargeModule(BaseModule):
 
         # 货币充值
         currency_card = CategoryCard("货币充值", "💰", "#FEE75C")
-        self._add_buttons_to_card(currency_card, [
-            ("充值仙玉", self.on_recharge_xy),
-            ("充值点卡", self.on_recharge_dk),
-            ("充值银子", self.on_recharge_yz),
-            ("充值储备", self.on_recharge_cc),
-        ], 4)
+        self._add_buttons_to_card(
+            currency_card,
+            [
+                ("充值仙玉", self.on_recharge_xy),
+                ("充值点卡", self.on_recharge_dk),
+                ("充值银子", self.on_recharge_yz),
+                ("充值储备", self.on_recharge_cc),
+            ],
+            4,
+        )
         layout.addWidget(currency_card)
 
         # 经验与技能
         skill_card = CategoryCard("经验 & 技能", "⚡", "#57F287")
-        self._add_buttons_to_card(skill_card, [
-            ("充值经验", self.on_recharge_jy),
-            ("充值累充", self.on_recharge_lc),
-            ("打造熟练", self.on_recharge_dz),
-            ("裁缝熟练", self.on_recharge_cf),
-            ("炼金熟练", self.on_recharge_lj),
-            ("淬灵熟练", self.on_recharge_cl),
-        ], 3)
+        self._add_buttons_to_card(
+            skill_card,
+            [
+                ("充值经验", self.on_recharge_jy),
+                ("充值累充", self.on_recharge_lc),
+                ("打造熟练", self.on_recharge_dz),
+                ("裁缝熟练", self.on_recharge_cf),
+                ("炼金熟练", self.on_recharge_lj),
+                ("淬灵熟练", self.on_recharge_cl),
+            ],
+            3,
+        )
         layout.addWidget(skill_card)
 
         # 帮派与积分
         faction_card = CategoryCard("帮派 & 积分", "🏆", "#EB459E")
-        self._add_buttons_to_card(faction_card, [
-            ("充值帮贡", self.on_recharge_bg),
-            ("充值门贡", self.on_recharge_mg),
-            ("活跃积分", self.on_recharge_hy),
-            ("比武积分", self.on_recharge_bi),
-        ], 4)
+        self._add_buttons_to_card(
+            faction_card,
+            [
+                ("充值帮贡", self.on_recharge_bg),
+                ("充值门贡", self.on_recharge_mg),
+                ("活跃积分", self.on_recharge_hy),
+                ("比武积分", self.on_recharge_bi),
+            ],
+            4,
+        )
         layout.addWidget(faction_card)
 
         # GM功能
         gm_card = CategoryCard("GM功能", "👑", "#5865F2")
-        self._add_buttons_to_card(gm_card, [
-            ("充值GM等级", self.on_recharge_gm_level),
-            ("充值GM币", self.on_recharge_gm_coin),
-            ("充值记录", self.on_recharge_record),
-        ], 3)
+        self._add_buttons_to_card(
+            gm_card,
+            [
+                ("充值GM等级", self.on_recharge_gm_level),
+                ("充值GM币", self.on_recharge_gm_coin),
+                ("充值记录", self.on_recharge_record),
+            ],
+            3,
+        )
         layout.addWidget(gm_card)
 
         layout.addStretch()
@@ -560,35 +619,52 @@ class AccountRechargeModule(BaseModule):
 
         # 信息查询
         info_card = CategoryCard("信息查询", "🔍", "#5865F2")
-        self._add_buttons_to_card(info_card, [
-            ("玩家信息", self.on_player_info),
-        ], 1)
+        self._add_buttons_to_card(
+            info_card,
+            [
+                ("玩家信息", self.on_player_info),
+                ("发送路费", self.on_send_travel_fee),
+            ],
+            2,
+        )
         layout.addWidget(info_card)
 
         # 战斗控制
         battle_card = CategoryCard("战斗控制", "⚔️", "#FEE75C")
-        self._add_buttons_to_card(battle_card, [
-            ("踢出战斗", self.on_kick_battle),
-            ("强制下线", self.on_force_offline),
-        ], 2)
+        self._add_buttons_to_card(
+            battle_card,
+            [
+                ("踢出战斗", self.on_kick_battle),
+                ("强制下线", self.on_force_offline),
+            ],
+            2,
+        )
         layout.addWidget(battle_card)
 
         # 账号管理
         manage_card = CategoryCard("账号管理", "🔐", "#ED4245")
-        self._add_buttons_to_card(manage_card, [
-            ("封禁账号", self.on_ban_account),
-            ("解封账号", self.on_unban_account),
-            ("封禁IP", self.on_ban_ip),
-            ("解封IP", self.on_unban_ip),
-        ], 2)
+        self._add_buttons_to_card(
+            manage_card,
+            [
+                ("封禁账号", self.on_ban_account),
+                ("解封账号", self.on_unban_account),
+                ("封禁IP", self.on_ban_ip),
+                ("解封IP", self.on_unban_ip),
+            ],
+            2,
+        )
         layout.addWidget(manage_card)
 
         # 权限管理
         permission_card = CategoryCard("权限管理", "⚙️", "#57F287")
-        self._add_buttons_to_card(permission_card, [
-            ("开通管理", self.on_open_admin),
-            ("关闭管理", self.on_close_admin),
-        ], 2)
+        self._add_buttons_to_card(
+            permission_card,
+            [
+                ("开通管理", self.on_open_admin),
+                ("关闭管理", self.on_close_admin),
+            ],
+            2,
+        )
         layout.addWidget(permission_card)
 
         layout.addStretch()
@@ -667,11 +743,9 @@ class AccountRechargeModule(BaseModule):
             self.show_error_message("GM等级格式错误")
             return
 
-        self.send_command(2, "充值GM等级", {
-            "玩家id": account_id,
-            "数额": amount,
-            "GM等级": gm_level
-        })
+        self.send_command(
+            2, "充值GM等级", {"玩家id": account_id, "数额": amount, "GM等级": gm_level}
+        )
 
     def on_recharge_gm_coin(self):
         self._send_recharge("充值GM币")
@@ -682,10 +756,7 @@ class AccountRechargeModule(BaseModule):
             self.show_error_message("请输入角色ID")
             return
 
-        self.send_command(2, "充值记录", {
-            "玩家id": account_id,
-            "数额": ""
-        })
+        self.send_command(2, "充值记录", {"玩家id": account_id, "数额": ""})
 
     def _send_recharge(self, command: str):
         account_id = self.get_character_id()
@@ -695,10 +766,7 @@ class AccountRechargeModule(BaseModule):
             self.show_error_message("请输入角色ID和充值金额")
             return
 
-        self.send_command(2, command, {
-            "玩家id": account_id,
-            "数额": amount
-        })
+        self.send_command(2, command, {"玩家id": account_id, "数额": amount})
 
     # ========== 八卦操作 ==========
     def on_bagua_qian(self):
@@ -732,6 +800,16 @@ class AccountRechargeModule(BaseModule):
     def on_player_info(self):
         self._send_account_cmd("玩家信息", "角色ID")
 
+    def on_send_travel_fee(self):
+        account = self.account_row.text().strip()
+        player_id = self.get_character_id()
+
+        if not account or not player_id:
+            self.show_error_message("请输入账号和角色ID")
+            return
+
+        self.send_command(3, "发送路费", {"账号": account, "玩家id": player_id})
+
     def on_kick_battle(self):
         self._send_account_cmd("踢出战斗", "角色ID")
 
@@ -764,10 +842,7 @@ class AccountRechargeModule(BaseModule):
             self.show_error_message("请输入账号和新密码")
             return
 
-        self.send_command(3, "修改密码", {
-            "账号": account,
-            "密码": password
-        })
+        self.send_command(3, "修改密码", {"账号": account, "密码": password})
 
     def on_give_title(self):
         account_id = self.get_character_id()
@@ -777,10 +852,7 @@ class AccountRechargeModule(BaseModule):
             self.show_error_message("请输入角色ID和称谓名称")
             return
 
-        self.send_command(3, "给予称谓", {
-            "玩家id": account_id,
-            "坐骑名称": title
-        })
+        self.send_command(3, "给予称谓", {"玩家id": account_id, "坐骑名称": title})
 
     def _send_account_cmd(self, command: str, id_type: str):
         if id_type == "角色ID":

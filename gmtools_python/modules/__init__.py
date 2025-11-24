@@ -15,14 +15,14 @@ from .gift_module import GiftModule
 from .custom_affix_module import CustomAffixModule
 
 __all__ = [
-    'BaseModule',
-    'FormField',
-    'ButtonGroup',
-    'RechargeModule',
-    'AccountModule',
-    'GameModule',
-    'CharacterModule',
-    'PetModule',
-    'GiftModule',
-    'CustomAffixModule',
+    "BaseModule",
+    "FormField",
+    "ButtonGroup",
+    "RechargeModule",
+    "AccountModule",
+    "GameModule",
+    "CharacterModule",
+    "PetModule",
+    "GiftModule",
+    "CustomAffixModule",
 ]

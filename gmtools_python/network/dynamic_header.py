@@ -20,14 +20,20 @@ def calculate_packet_header(msgpack_length):
 
     # 当长度超过512字节时需要进位
     if msgpack_length > 512:
-        # 进位机制：长度超过512，字节0从0x04开始，字节1为0x02
-        # 长度512 -> 0x00 0x01
-        # 长度513 -> 0x01 0x01
-        # ...
-        # 长度516 -> 0x04 0x02 (开始进位)
-        base_value = 0x80 + (msgpack_length - 384)
-        first_byte = base_value & 0xFF
-        second_byte = 0x02  # 进位后第二个字节为0x02
+        # 每768字节为一段
+        # 768-1023: first_byte=0x00-0xff, second_byte=3
+        # 1024-1279: first_byte=0x00-0x7f, second_byte=4 (在256后继续)
+        # 当第一字节达到0xff时，第二字节+1
+        
+        # 计算在768后的长度（从0开始）
+        offset_from_768 = msgpack_length - 768
+        
+        # 每256字节第一字节重新开始，第二字节+1
+        segment = offset_from_768 // 256
+        first_byte = offset_from_768 % 256
+        
+        # 第二字节从3开始
+        second_byte = 3 + segment
     else:
         # 线性关系：first_byte = 0x80 + (length - 384)
         # 长度每增加1，第一字节增加1

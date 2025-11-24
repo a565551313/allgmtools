@@ -13,15 +13,16 @@ GMTools Python移植版 - 主程序入口
 
 import sys
 import os
-from PyQt6.QtWidgets import QApplication
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QPalette
 
-# 导入自定义模块
+# Add project root to path before importing local modules
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from network.client import GMToolsClient
-from ui.login_window import LoginWindow
-from ui.main_window import MainWindow
+
+from PyQt6.QtWidgets import QApplication  # noqa: E402
+from PyQt6.QtGui import QPalette  # noqa: E402
+
+# Import local modules
+from network.client import GMToolsClient  # noqa: E402
+from ui.login_window import LoginWindow  # noqa: E402
 
 
 class GMToolsApp:
@@ -55,7 +56,7 @@ class GMToolsApp:
     def setup_style(self):
         """设置应用程序样式"""
         # 使用现代风格
-        self.app.setStyle('Fusion')
+        self.app.setStyle("Fusion")
 
         # 设置调色板（可选）
         palette = QPalette()
@@ -88,9 +89,12 @@ def main():
     except Exception as e:
         print(f"程序启动失败: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    exit_code = main()
+    # 强制退出所有线程和进程
+    os._exit(exit_code)

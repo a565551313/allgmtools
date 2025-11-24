@@ -6,10 +6,14 @@
 """
 
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QGridLayout, QGroupBox, QTextEdit
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QGridLayout,
+    QGroupBox,
 )
-from PyQt6.QtCore import Qt
 from .base_module import BaseModule
 
 
@@ -161,10 +165,7 @@ class AccountModule(BaseModule):
             self.show_message("请输入新密码", "error")
             return
 
-        success = self.send_command(3, "修改密码", {
-            "账号": account,
-            "密码": password
-        })
+        success = self.send_command(3, "修改密码", {"账号": account, "密码": password})
 
         if success:
             self.show_message("已发送修改密码命令", "info")
@@ -184,10 +185,9 @@ class AccountModule(BaseModule):
             self.show_message("请输入称谓名称", "error")
             return
 
-        success = self.send_command(3, "给予称谓", {
-            "玩家id": account_id,
-            "坐骑名称": title
-        })
+        success = self.send_command(
+            3, "给予称谓", {"玩家id": account_id, "坐骑名称": title}
+        )
 
         if success:
             self.show_message("已发送给予称谓命令", "info")

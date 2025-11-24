@@ -5,9 +5,15 @@
 移植自功能界面.lua - 充值操作部分
 """
 
-from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QGridLayout, QGroupBox
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFont
+from PyQt6.QtWidgets import (
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QGridLayout,
+    QGroupBox,
+)
 from .base_module import BaseModule
 
 
@@ -86,7 +92,7 @@ class RechargeModule(BaseModule):
             ("坤", self.on_bagua_kun),
             ("震", self.on_bagua_zhen),
             ("离", self.on_bagua_li),
-            ("兑", self.on_bagua_dui)
+            ("兑", self.on_bagua_dui),
         ]
 
         for text, callback in self.bagua_buttons:
@@ -170,10 +176,9 @@ class RechargeModule(BaseModule):
             return
 
         # 发送充值命令 (序号=2)
-        success = self.send_command(2, "充值记录", {
-            "玩家id": account_id,
-            "数额": ""  # 充值记录不需要金额
-        })
+        success = self.send_command(
+            2, "充值记录", {"玩家id": account_id, "数额": ""}  # 充值记录不需要金额
+        )
 
         if success:
             self.message_label.setText(f"正在执行: 充值记录")
@@ -217,9 +222,7 @@ class RechargeModule(BaseModule):
     def _send_bagua(self, bagua_name: str):
         """发送八卦设置"""
         # 发送八卦设置命令 (序号=2)
-        success = self.send_command(2, "八卦设置", {
-            "数额": bagua_name
-        })
+        success = self.send_command(2, "八卦设置", {"数额": bagua_name})
 
         if success:
             self.message_label.setText(f"已设置八卦: {bagua_name}")
@@ -245,10 +248,7 @@ class RechargeModule(BaseModule):
             return
 
         # 发送充值命令 (序号=2)
-        success = self.send_command(2, command, {
-            "玩家id": account_id,
-            "数额": amount
-        })
+        success = self.send_command(2, command, {"玩家id": account_id, "数额": amount})
 
         if success:
             self.message_label.setText(f"正在执行: {command}")

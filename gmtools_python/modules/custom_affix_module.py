@@ -5,10 +5,18 @@
 实现装备词条修改功能
 """
 
+from typing import Optional, Tuple
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QLineEdit, QPushButton, QGroupBox, QComboBox,
-    QGridLayout, QScrollArea
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QGroupBox,
+    QComboBox,
+    QGridLayout,
+    QScrollArea,
 )
 from PyQt6.QtCore import Qt
 from .base_module import BaseModule
@@ -21,8 +29,114 @@ class CustomAffixModule(BaseModule):
         super().__init__(client)
         # 移除 init_ui() 调用，改为在 setup_ui() 中调用
 
+    def _get_combo_style(self) -> str:
+        """获取组合框样式
+
+        Returns:
+            str: Discord风格的CSS样式字符串
+        """
+        return """
+        QComboBox {
+            background-color: #202225;
+            color: white;
+            border: 1px solid #202225;
+            border-radius: 4px;
+            padding: 2px 6px;
+        }
+        QComboBox:focus { border: 1px solid #5865F2; }
+        QComboBox QLineEdit { background-color: transparent; color: white; border: none; padding: 0; }
+        QComboBox::down-arrow { width: 12px; height: 12px; image: none; border-left: 4px solid #72767D; border-bottom: 4px solid #72767D; margin-right: 4px; }
+        QComboBox::drop-down { border: none; width: 20px; background-color: transparent; }
+        QComboBox QAbstractItemView { background-color: #202225; color: white; border: 1px solid #5865F2; selection-background-color: #5865F2; selection-color: white; }
+    """
+
+    def _create_combo_box(self, field: str, has_value: bool) -> QComboBox:
+        """创建单个组合框
+
+        Args:
+            field: 字段名
+            has_value: 是否有值输入框
+
+        Returns:
+            QComboBox: 配置好的组合框
+        """
+        combo = QComboBox()
+        combo.setEditable(True)
+        combo.setMinimumWidth(80 if has_value else 100)
+        combo.setPlaceholderText(f"选择{field}")
+
+        if has_value:
+            combo.setStyleSheet(self._get_combo_style())
+
+        return combo
+
+    def _add_field_to_layout(
+        self, layout: QGridLayout, field: str, row: int, col: int, has_value: bool
+    ) -> Tuple[QComboBox, Optional[QLineEdit]]:
+        """添加字段到布局
+
+        Args:
+            layout: 布局对象
+            field: 字段名
+            row: 行号
+            col: 列号
+            has_value: 是否包含值输入框
+
+        Returns:
+            tuple: (组合框, 值输入框)
+        """
+        label = QLabel(f"{field}:")
+        combo = self._create_combo_box(field, has_value)
+        value_input = None
+
+        col_offset = col * (3 if has_value else 2)
+        layout.addWidget(label, row, col_offset)
+        layout.addWidget(combo, row, col_offset + 1)
+
+        if has_value:
+            value_input = QLineEdit()
+            value_input.setPlaceholderText("数值")
+            value_input.setMaximumWidth(80)
+            layout.addWidget(value_input, row, col_offset + 2)
+
+        return combo, value_input
+
+    def _create_field_group(
+        self, title: str, fields: list, cols_per_row: int, has_value: bool = False
+    ) -> Tuple[QGroupBox, dict, dict]:
+        """创建字段组控件（通用方法）- 重构后的简化版本
+
+        Args:
+            title: 组标题
+            fields: 字段列表
+            cols_per_row: 每行列数
+            has_value: 是否包含数值输入框
+
+        Returns:
+            元组(组框, 下拉框字典, 输入框字典)
+        """
+        group = QGroupBox(title)
+        layout = QGridLayout(group)
+
+        combos = {}
+        values = {} if has_value else None
+
+        for i, field in enumerate(fields):
+            row = i // cols_per_row
+            col = i % cols_per_row
+
+            combo, value_input = self._add_field_to_layout(
+                layout, field, row, col, has_value
+            )
+            combos[field] = combo
+
+            if has_value and value_input:
+                values[field] = value_input
+
+        return group, combos, values
+
     def init_ui(self):
-        """初始化界面"""
+        """初始化界面 - 重构后的简化版本"""
         self.layout = QVBoxLayout()
         self.setLayout(self.layout)
 
@@ -51,195 +165,77 @@ class CustomAffixModule(BaseModule):
         container = QWidget()
         container_layout = QVBoxLayout(container)
 
-        # 词条选择组
-        affix_select_group = QGroupBox("选择装备")
-        affix_select_layout = QGridLayout(affix_select_group)
-
+        # 词条选择组（装备部位）
         self.equip_slots = [
-            "武器", "衣服", "帽子", "项链", "腰带",
-            "鞋子", "手镯", "戒指", "护腕", "腰坠"
+            "武器",
+            "衣服",
+            "帽子",
+            "项链",
+            "腰带",
+            "鞋子",
+            "手镯",
+            "戒指",
+            "护腕",
+            "腰坠",
         ]
-        self.equip_slot_combos = {}
-
-        for i, slot in enumerate(self.equip_slots):
-            row = i // 5
-            col = i % 5
-
-            label = QLabel(f"{slot}:")
-            combo = QComboBox()
-            combo.setEditable(True)
-            combo.setMinimumWidth(100)
-            combo.setMinimumHeight(28)
-            combo.setPlaceholderText(f"选择{slot}")
-            combo.setStyleSheet("""
-                QComboBox {
-                    background-color: #202225;
-                    color: white;
-                    border: 1px solid #202225;
-                    border-radius: 4px;
-                    padding: 2px 6px;
-                }
-                QComboBox:focus {
-                    border: 1px solid #5865F2;
-                }
-                QComboBox QLineEdit {
-                    background-color: transparent;
-                    color: white;
-                    border: none;
-                    padding: 0;
-                }
-                QComboBox::down-arrow {
-                    width: 12px;
-                    height: 12px;
-                    image: none;
-                    border-left: 4px solid #72767D;
-                    border-bottom: 4px solid #72767D;
-                    margin-right: 4px;
-                }
-                QComboBox::drop-down {
-                    border: none;
-                    width: 20px;
-                    background-color: transparent;
-                }
-                QComboBox QAbstractItemView {
-                    background-color: #202225;
-                    color: white;
-                    border: 1px solid #5865F2;
-                    selection-background-color: #5865F2;
-                    selection-color: white;
-                }
-            """)
-            self.equip_slot_combos[slot] = combo
-
-            affix_select_layout.addWidget(label, row, col * 2)
-            affix_select_layout.addWidget(combo, row, col * 2 + 1)
-
-        container_layout.addWidget(affix_select_group)
+        equip_group, self.equip_slot_combos, _ = self._create_field_group(
+            "选择装备", self.equip_slots, cols_per_row=5, has_value=False
+        )
+        container_layout.addWidget(equip_group)
 
         # 主属性组
-        main_attr_group = QGroupBox("主属性设置")
-        main_attr_layout = QGridLayout(main_attr_group)
-
         self.main_attr_fields = [
-            "气血", "魔法", "伤害", "灵力", "防御", "敏捷", "力量", "耐力", "体质", "魔力"
+            "气血",
+            "魔法",
+            "伤害",
+            "灵力",
+            "防御",
+            "敏捷",
+            "力量",
+            "耐力",
+            "体质",
+            "魔力",
         ]
-        self.main_attr_combos = {}
-        self.main_attr_values = {}
-
-        for i, field in enumerate(self.main_attr_fields):
-            row = i // 5
-            col = i % 5
-
-            label = QLabel(f"{field}:")
-            combo = QComboBox()
-            combo.setEditable(True)
-            combo.setMinimumWidth(80)
-            combo.setPlaceholderText(f"选择{field}")
-            self.main_attr_combos[field] = combo
-
-            value_input = QLineEdit()
-            value_input.setPlaceholderText("数值")
-            value_input.setMaximumWidth(80)
-            self.main_attr_values[field] = value_input
-
-            main_attr_layout.addWidget(label, row, col * 3)
-            main_attr_layout.addWidget(combo, row, col * 3 + 1)
-            main_attr_layout.addWidget(value_input, row, col * 3 + 2)
-
-        container_layout.addWidget(main_attr_group)
+        main_group, self.main_attr_combos, self.main_attr_values = (
+            self._create_field_group(
+                "主属性设置", self.main_attr_fields, cols_per_row=5, has_value=True
+            )
+        )
+        container_layout.addWidget(main_group)
 
         # 绿字词条组
-        green_affix_group = QGroupBox("绿字词条")
-        green_layout = QGridLayout(green_affix_group)
-
         self.green_affix_fields = [f"绿字{i+1}" for i in range(8)]
-        self.green_combos = {}
-        self.green_values = {}
-
-        for i, field in enumerate(self.green_affix_fields):
-            row = i // 4
-            col = i % 4
-
-            label = QLabel(f"{field}:")
-            combo = QComboBox()
-            combo.setEditable(True)
-            combo.setMinimumWidth(80)
-            combo.setPlaceholderText("选择词条")
-            self.green_combos[field] = combo
-
-            value_input = QLineEdit()
-            value_input.setPlaceholderText("数值")
-            value_input.setMaximumWidth(80)
-            self.green_values[field] = value_input
-
-            green_layout.addWidget(label, row, col * 3)
-            green_layout.addWidget(combo, row, col * 3 + 1)
-            green_layout.addWidget(value_input, row, col * 3 + 2)
-
-        container_layout.addWidget(green_affix_group)
+        green_group, self.green_combos, self.green_values = self._create_field_group(
+            "绿字词条", self.green_affix_fields, cols_per_row=4, has_value=True
+        )
+        container_layout.addWidget(green_group)
 
         # 蓝字词条组
-        blue_affix_group = QGroupBox("蓝字词条")
-        blue_layout = QGridLayout(blue_affix_group)
-
         self.blue_affix_fields = [f"蓝字{i+1}" for i in range(6)]
-        self.blue_combos = {}
-        self.blue_values = {}
-
-        for i, field in enumerate(self.blue_affix_fields):
-            row = i // 3
-            col = i % 3
-
-            label = QLabel(f"{field}:")
-            combo = QComboBox()
-            combo.setEditable(True)
-            combo.setMinimumWidth(80)
-            combo.setPlaceholderText("选择词条")
-            self.blue_combos[field] = combo
-
-            value_input = QLineEdit()
-            value_input.setPlaceholderText("数值")
-            value_input.setMaximumWidth(80)
-            self.blue_values[field] = value_input
-
-            blue_layout.addWidget(label, row, col * 3)
-            blue_layout.addWidget(combo, row, col * 3 + 1)
-            blue_layout.addWidget(value_input, row, col * 3 + 2)
-
-        container_layout.addWidget(blue_affix_group)
+        blue_group, self.blue_combos, self.blue_values = self._create_field_group(
+            "蓝字词条", self.blue_affix_fields, cols_per_row=3, has_value=True
+        )
+        container_layout.addWidget(blue_group)
 
         # 特效组
-        special_effect_group = QGroupBox("特效设置")
-        special_layout = QGridLayout(special_effect_group)
-
         self.special_fields = [
-            "追加法术伤害", "追加物理伤害", "抗封印", "抗混乱",
-            "抗毒", "抗昏睡", "反击", "反震", "再生", "再转"
+            "追加法术伤害",
+            "追加物理伤害",
+            "抗封印",
+            "抗混乱",
+            "抗毒",
+            "抗昏睡",
+            "反击",
+            "反震",
+            "再生",
+            "再转",
         ]
-        self.special_combos = {}
-        self.special_values = {}
-
-        for i, field in enumerate(self.special_fields):
-            row = i // 5
-            col = i % 5
-
-            label = QLabel(f"{field}:")
-            combo = QComboBox()
-            combo.setEditable(True)
-            combo.setMinimumWidth(80)
-            combo.setPlaceholderText("选择特效")
-            self.special_combos[field] = combo
-
-            value_input = QLineEdit()
-            value_input.setPlaceholderText("数值")
-            value_input.setMaximumWidth(80)
-            self.special_values[field] = value_input
-
-            special_layout.addWidget(label, row, col * 3)
-            special_layout.addWidget(combo, row, col * 3 + 1)
-            special_layout.addWidget(value_input, row, col * 3 + 2)
-
-        container_layout.addWidget(special_effect_group)
+        special_group, self.special_combos, self.special_values = (
+            self._create_field_group(
+                "特效设置", self.special_fields, cols_per_row=5, has_value=True
+            )
+        )
+        container_layout.addWidget(special_group)
 
         scroll.setWidget(container)
         self.layout.addWidget(scroll)
@@ -257,8 +253,110 @@ class CustomAffixModule(BaseModule):
         self.send_command(10, "获取角色装备", {"玩家id": char_id})
         self.add_log(f"已发送获取角色装备请求: {char_id}")
 
+    def _validate_affix_value(
+        self,
+        field: str,
+        value: str,
+        error_prefix: str,
+        index: int,
+        use_field_as_key: bool,
+    ) -> int:
+        """验证词条数值
+
+        Args:
+            field: 字段名
+            value: 数值字符串
+            error_prefix: 错误提示前缀
+            index: 字段索引
+            use_field_as_key: 是否使用字段名作为键
+
+        Returns:
+            int: 转换后的整数数值
+
+        Raises:
+            ValueError: 当数值不是纯数字时
+        """
+        if not value.isdigit():
+            field_id = field if use_field_as_key else index
+            raise ValueError(f"{error_prefix}{field_id}数值必须为纯数字")
+        return int(value)
+
+    def _collect_single_affix(
+        self,
+        field: str,
+        combos: dict,
+        values: dict,
+        key_name: str,
+        error_prefix: str,
+        index: int,
+        use_field_as_key: bool,
+    ) -> Optional[Tuple]:
+        """收集单个词条数据
+
+        Args:
+            field: 字段名
+            combos: 下拉框字典
+            values: 输入框字典
+            key_name: 数据键名
+            error_prefix: 错误提示前缀
+            index: 字段索引
+            use_field_as_key: 是否使用字段名作为键
+
+        Returns:
+            tuple: (键, 数据字典) 或 None
+        """
+        name = combos[field].currentText().strip()
+        value = values[field].text().strip()
+
+        if name and value:
+            validated_value = self._validate_affix_value(
+                field, value, error_prefix, index, use_field_as_key
+            )
+            key = field if use_field_as_key else index
+            data_dict = {key_name: name, "数值": validated_value}
+            values[field].clear()
+            return key, data_dict
+
+        return None
+
+    def _collect_affix_data(
+        self,
+        fields: list,
+        combos: dict,
+        values: dict,
+        error_prefix: str,
+        key_name: str,
+        use_field_as_key: bool = False,
+    ) -> dict:
+        """收集词条数据的通用方法 - 重构后的简化版本
+
+        Args:
+            fields: 字段列表
+            combos: 下拉框字典
+            values: 输入框字典
+            error_prefix: 错误提示前缀
+            key_name: 数据键名（如"属性"、"词条"、"特效"）
+            use_field_as_key: 是否使用字段名作为键（主属性用True，其他用索引）
+
+        Returns:
+            收集到的数据字典
+
+        Raises:
+            ValueError: 当数值不是纯数字时
+        """
+        data = {}
+        for i, field in enumerate(fields, 1):
+            result = self._collect_single_affix(
+                field, combos, values, key_name, error_prefix, i, use_field_as_key
+            )
+            if result:
+                key, data_dict = result
+                data[key] = data_dict
+
+        return data
+
     def modify_affixes(self):
-        """修改词条"""
+        """修改词条 - 重构后的简化版本"""
         char_id = self.character_id_input.text().strip()
         if not char_id:
             self.show_error("请输入角色ID")
@@ -267,65 +365,75 @@ class CustomAffixModule(BaseModule):
             self.show_error("角色ID必须为纯数字")
             return
 
-        # 收集修改数据
-        modify_data = {
-            "主属性": {},
-            "绿字": {},
-            "蓝字": {},
-            "特效": {}
-        }
+        try:
+            # 定义要收集的数据组
+            affix_groups = [
+                (
+                    "主属性",
+                    self.main_attr_fields,
+                    self.main_attr_combos,
+                    self.main_attr_values,
+                    "主属性",
+                    "属性",
+                    True,
+                ),
+                (
+                    "绿字",
+                    self.green_affix_fields,
+                    self.green_combos,
+                    self.green_values,
+                    "绿字",
+                    "词条",
+                    False,
+                ),
+                (
+                    "蓝字",
+                    self.blue_affix_fields,
+                    self.blue_combos,
+                    self.blue_values,
+                    "蓝字",
+                    "词条",
+                    False,
+                ),
+                (
+                    "特效",
+                    self.special_fields,
+                    self.special_combos,
+                    self.special_values,
+                    "特效",
+                    "特效",
+                    False,
+                ),
+            ]
 
-        # 收集主属性数据
-        for field in self.main_attr_fields:
-            attr_name = self.main_attr_combos[field].currentText().strip()
-            attr_value = self.main_attr_values[field].text().strip()
-            if attr_name and attr_value:
-                if not attr_value.isdigit():
-                    self.show_error(f"主属性{field}数值必须为纯数字")
-                    return
-                modify_data["主属性"][field] = {"属性": attr_name, "数值": int(attr_value)}
-                self.main_attr_values[field].clear()
+            # 收集所有修改数据
+            modify_data = {}
+            for (
+                group_name,
+                fields,
+                combos,
+                values,
+                prefix,
+                key_name,
+                use_field,
+            ) in affix_groups:
+                data = self._collect_affix_data(
+                    fields, combos, values, prefix, key_name, use_field
+                )
+                modify_data[group_name] = data
 
-        # 收集绿字词条数据
-        for i, field in enumerate(self.green_affix_fields, 1):
-            affix_name = self.green_combos[field].currentText().strip()
-            affix_value = self.green_values[field].text().strip()
-            if affix_name and affix_value:
-                if not affix_value.isdigit():
-                    self.show_error(f"绿字{i}数值必须为纯数字")
-                    return
-                modify_data["绿字"][i] = {"词条": affix_name, "数值": int(affix_value)}
-                self.green_values[field].clear()
+            # 检查是否有数据要修改
+            if not any(modify_data.values()):
+                self.show_error("没有输入任何修改数据")
+                return
 
-        # 收集蓝字词条数据
-        for i, field in enumerate(self.blue_affix_fields, 1):
-            affix_name = self.blue_combos[field].currentText().strip()
-            affix_value = self.blue_values[field].text().strip()
-            if affix_name and affix_value:
-                if not affix_value.isdigit():
-                    self.show_error(f"蓝字{i}数值必须为纯数字")
-                    return
-                modify_data["蓝字"][i] = {"词条": affix_name, "数值": int(affix_value)}
-                self.blue_values[field].clear()
+            self.send_command(
+                10, "定制词条", {"玩家id": char_id, "修改数据": modify_data}
+            )
+            self.add_log(f"已发送定制词条请求: {char_id}")
 
-        # 收集特效数据
-        for i, field in enumerate(self.special_fields, 1):
-            effect_name = self.special_combos[field].currentText().strip()
-            effect_value = self.special_values[field].text().strip()
-            if effect_name and effect_value:
-                if not effect_value.isdigit():
-                    self.show_error(f"特效{i}数值必须为纯数字")
-                    return
-                modify_data["特效"][i] = {"特效": effect_name, "数值": int(effect_value)}
-                self.special_values[field].clear()
-
-        # 检查是否有数据要修改
-        if not any(modify_data.values()):
-            self.show_error("没有输入任何修改数据")
-            return
-
-        self.send_command(10, "定制词条", {"玩家id": char_id, "修改数据": modify_data})
-        self.add_log(f"已发送定制词条请求: {char_id}")
+        except ValueError as e:
+            self.show_error(str(e))
 
     def add_log(self, message: str):
         """添加日志"""

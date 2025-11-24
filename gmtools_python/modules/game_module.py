@@ -6,9 +6,16 @@
 """
 
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QLineEdit, QPushButton, QTextEdit, QFrame,
-    QGridLayout, QTabWidget
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QTextEdit,
+    QFrame,
+    QGridLayout,
+    QTabWidget,
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont
@@ -36,7 +43,8 @@ class DiscordButton(QPushButton):
         else:  # secondary
             bg, hover, pressed = "#4F545C", "#5D6269", "#484C54"
 
-        self.setStyleSheet(f"""
+        self.setStyleSheet(
+            f"""
             QPushButton {{
                 background-color: {bg};
                 color: white;
@@ -47,7 +55,8 @@ class DiscordButton(QPushButton):
             }}
             QPushButton:hover {{ background-color: {hover}; }}
             QPushButton:pressed {{ background-color: {pressed}; }}
-        """)
+        """
+        )
 
 
 class GridButton(QPushButton):
@@ -58,7 +67,8 @@ class GridButton(QPushButton):
         self.setFont(QFont("Microsoft YaHei", 9))
         self.setMinimumHeight(32)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             GridButton {
                 background-color: #40444B;
                 color: #DCDDDE;
@@ -74,7 +84,8 @@ class GridButton(QPushButton):
             GridButton:pressed {
                 background-color: #4752C4;
             }
-        """)
+        """
+        )
 
 
 class DiscordLineEdit(QLineEdit):
@@ -85,7 +96,8 @@ class DiscordLineEdit(QLineEdit):
         self.setPlaceholderText(placeholder)
         self.setFont(QFont("Microsoft YaHei", 10))
         self.setMinimumHeight(32)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QLineEdit {
                 background-color: #1E1F22;
                 color: #F2F3F5;
@@ -96,7 +108,8 @@ class DiscordLineEdit(QLineEdit):
             QLineEdit:hover { border: 1px solid #3F4147; }
             QLineEdit:focus { border: 1px solid #5865F2; }
             QLineEdit::placeholder { color: #5C5F66; }
-        """)
+        """
+        )
 
 
 class SectionCard(QFrame):
@@ -104,25 +117,29 @@ class SectionCard(QFrame):
 
     def __init__(self, title="", parent=None):
         super().__init__(parent)
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QFrame {
                 background-color: #2B2D31;
                 border-radius: 8px;
             }
-        """)
+        """
+        )
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(12)
 
         if title:
             title_label = QLabel(title)
-            title_label.setStyleSheet("""
+            title_label.setStyleSheet(
+                """
                 QLabel {
                     color: #F2F3F5;
                     font-size: 16px;
                     font-weight: 700;
                 }
-            """)
+            """
+            )
             layout.addWidget(title_label)
 
         self.content_layout = QVBoxLayout()
@@ -151,22 +168,26 @@ class GameModule(BaseModule):
         title_layout.setSpacing(16)
 
         title = QLabel("⚙️ 游戏管理中心")
-        title.setStyleSheet("""
+        title.setStyleSheet(
+            """
             QLabel {
                 color: #F2F3F5;
                 font-size: 24px;
                 font-weight: 700;
             }
-        """)
+        """
+        )
         title_layout.addWidget(title)
 
         subtitle = QLabel("控制游戏全局设置、活动和公告")
-        subtitle.setStyleSheet("""
+        subtitle.setStyleSheet(
+            """
             QLabel {
                 color: #949BA4;
                 font-size: 14px;
             }
-        """)
+        """
+        )
         title_layout.addWidget(subtitle)
         title_layout.addStretch()
 
@@ -182,7 +203,7 @@ class GameModule(BaseModule):
         left_col.addWidget(self._create_broadcast_card())
         left_col.addWidget(self._create_settings_card())
         left_col.addWidget(self._create_log_card())
-        left_col.setStretch(2, 1) # 让日志区域可伸缩
+        left_col.setStretch(2, 1)  # 让日志区域可伸缩
 
         # 右列：活动控制
         right_col = QVBoxLayout()
@@ -190,7 +211,7 @@ class GameModule(BaseModule):
         right_col.addWidget(self._create_activity_card())
 
         columns.addLayout(left_col, 1)
-        columns.addLayout(right_col, 2) # 右列更宽
+        columns.addLayout(right_col, 2)  # 右列更宽
 
         main_layout.addLayout(columns)
 
@@ -221,7 +242,7 @@ class GameModule(BaseModule):
 
         input_row = QHBoxLayout()
         input_row.setSpacing(10)
-        
+
         rate_label = QLabel("数值:")
         rate_label.setStyleSheet("color: #B5BAC1; font-size: 13px; font-weight: 600;")
         input_row.addWidget(rate_label)
@@ -257,7 +278,8 @@ class GameModule(BaseModule):
 
         self.log_display = QTextEdit()
         self.log_display.setReadOnly(True)
-        self.log_display.setStyleSheet("""
+        self.log_display.setStyleSheet(
+            """
             QTextEdit {
                 background-color: #1E1F22;
                 color: #B5BAC1;
@@ -267,7 +289,8 @@ class GameModule(BaseModule):
                 font-family: 'Consolas', 'Courier New', monospace;
                 font-size: 12px;
             }
-        """)
+        """
+        )
         card.content_layout.addWidget(self.log_display)
         return card
 
@@ -276,7 +299,8 @@ class GameModule(BaseModule):
         card = SectionCard("🎮 活动开关控制")
 
         tab_widget = QTabWidget()
-        tab_widget.setStyleSheet("""
+        tab_widget.setStyleSheet(
+            """
             QTabWidget::pane {
                 background-color: #2B2D31;
                 border: none;
@@ -299,33 +323,65 @@ class GameModule(BaseModule):
                 background-color: #32353B;
                 color: #DCDDDE;
             }
-        """)
+        """
+        )
 
         # 分类活动按钮
         categories = {
             "常规活动": [
-                "四墓灵鼠", "天降灵猴", "皇宫飞贼", "门派入侵", "长安保卫",
-                "新春活动", "嘉年华", "天降辰星", "彩虹争霸", "糖果派对",
-                "知了先锋", "小小盲僧"
+                "四墓灵鼠",
+                "天降灵猴",
+                "皇宫飞贼",
+                "门派入侵",
+                "长安保卫",
+                "新春活动",
+                "嘉年华",
+                "天降辰星",
+                "彩虹争霸",
+                "糖果派对",
+                "知了先锋",
+                "小小盲僧",
             ],
             "BOSS & 挑战": [
-                "刷出妖魔", "二八星宿", "天庭叛逆", "刷出星宿", "刷出星官",
-                "刷出天罡", "刷出地煞", "圣兽残魂", "刷出知了", "世界挑战",
-                "混世魔王", "刷出桐人", "魔化桐人", "创世佛屠", "善恶如来"
+                "刷出妖魔",
+                "二八星宿",
+                "天庭叛逆",
+                "刷出星宿",
+                "刷出星官",
+                "刷出天罡",
+                "刷出地煞",
+                "圣兽残魂",
+                "刷出知了",
+                "世界挑战",
+                "混世魔王",
+                "刷出桐人",
+                "魔化桐人",
+                "创世佛屠",
+                "善恶如来",
             ],
             "系统开关": [
-                "开启异界", "开启经宝", "开启万象", "开启生肖", "门派开关",
-                "宝藏开关", "镖王开关", "游泳开关", "开启病毒"
+                "开启异界",
+                "开启经宝",
+                "开启万象",
+                "开启生肖",
+                "门派开关",
+                "宝藏开关",
+                "镖王开关",
+                "游泳开关",
+                "开启病毒",
             ],
             "PVP 对战": [
-                "开启帮战", "结束帮战", "开启比武", "比武入场", "结束比武",
-                "开启剑会", "结束剑会"
+                "开启帮战",
+                "结束帮战",
+                "开启比武",
+                "比武入场",
+                "结束比武",
+                "开启剑会",
+                "结束剑会",
             ],
-            "系统维护": [
-                "假人走动", "假人摆摊", "假人聊天", "保存数据", "关闭游戏"
-            ]
+            "系统维护": ["假人走动", "假人摆摊", "假人聊天", "保存数据", "关闭游戏"],
         }
-        
+
         all_buttons = [btn for sublist in categories.values() for btn in sublist]
 
         for category_name, buttons in categories.items():
@@ -337,7 +393,9 @@ class GameModule(BaseModule):
                 row, col = divmod(i, 4)  # 4列
                 btn = GridButton(btn_text)
                 btn.setToolTip(f"序号={all_buttons.index(btn_text) + 1}: {btn_text}")
-                btn.clicked.connect(lambda checked, t=btn_text: self.trigger_activity(t))
+                btn.clicked.connect(
+                    lambda checked, t=btn_text: self.trigger_activity(t)
+                )
                 tab_layout.addWidget(btn, row, col)
 
             tab_layout.setRowStretch(tab_layout.rowCount(), 1)
@@ -400,6 +458,7 @@ class GameModule(BaseModule):
     def add_log(self, message: str):
         """添加日志"""
         from datetime import datetime
+
         timestamp = datetime.now().strftime("%H:%M:%S")
         self.log_display.append(f"[{timestamp}] {message}")
 

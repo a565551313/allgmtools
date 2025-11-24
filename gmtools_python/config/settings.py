@@ -15,3 +15,6 @@ SEPARATOR = "12345*-*12345"
 
 # 默认序号（登录序号为1）
 LOGIN_SEQ_NO = 1
+
+# API 认证 Token
+AUTH_TOKEN = "my_secret_token"

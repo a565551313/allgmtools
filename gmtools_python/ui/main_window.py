@@ -5,9 +5,19 @@
 """
 
 from PyQt6.QtWidgets import (
-    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QTabWidget,
-    QStatusBar, QMenuBar, QMenu, QLabel, QMessageBox, QLineEdit,
-    QPushButton
+    QMainWindow,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QTabWidget,
+    QStatusBar,
+    QMenuBar,
+    QMenu,
+    QLabel,
+    QMessageBox,
+    QLineEdit,
+    QPushButton,
+    QDialog,
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QMetaObject, Q_ARG, pyqtSlot
 from PyQt6.QtGui import QAction, QIcon, QFont
@@ -133,7 +143,7 @@ class MainWindow(QMainWindow):
         # 先设置UI，让模块创建自己的布局
         module.setup_ui()
         # 设置主窗口引用
-        if hasattr(module, 'set_main_window'):
+        if hasattr(module, "set_main_window"):
             module.set_main_window(self)
         # 然后添加到标签页，QTabWidget会管理布局
         self.tab_widget.addTab(module, tab_name)
@@ -163,27 +173,27 @@ class MainWindow(QMainWindow):
         menubar = self.menuBar()
 
         # 操作菜单
-        file_menu = menubar.addMenu('操作')
+        file_menu = menubar.addMenu("操作")
 
         # 登出动作
-        logout_action = QAction('登出', self)
-        logout_action.setShortcut('Ctrl+L')
+        logout_action = QAction("登出", self)
+        logout_action.setShortcut("Ctrl+L")
         logout_action.triggered.connect(self.logout)
         file_menu.addAction(logout_action)
 
         file_menu.addSeparator()
 
         # 退出动作
-        exit_action = QAction('退出', self)
-        exit_action.setShortcut('Ctrl+Q')
+        exit_action = QAction("退出", self)
+        exit_action.setShortcut("Ctrl+Q")
         exit_action.triggered.connect(self.close)
         file_menu.addAction(exit_action)
 
         # 帮助菜单
-        help_menu = menubar.addMenu('帮助')
+        help_menu = menubar.addMenu("帮助")
 
         # 关于动作
-        about_action = QAction('关于', self)
+        about_action = QAction("关于", self)
         about_action.triggered.connect(self.show_about)
         help_menu.addAction(about_action)
 
@@ -203,20 +213,23 @@ class MainWindow(QMainWindow):
         self.status_bar.addPermanentWidget(self.connection_label)
 
     def set_client(self, client):
-        """设置网络客户端"""
+        """设置网络客户端 - 重构后的简化版本"""
         self.client = client
-        if hasattr(self, 'account_recharge_module') and self.account_recharge_module:
-            self.account_recharge_module.set_client(client)
-        if hasattr(self, 'game_module') and self.game_module:
-            self.game_module.set_client(client)
-        if hasattr(self, 'character_module') and self.character_module:
-            self.character_module.set_client(client)
-        if hasattr(self, 'pet_module') and self.pet_module:
-            self.pet_module.set_client(client)
-        if hasattr(self, 'gift_module') and self.gift_module:
-            self.gift_module.set_client(client)
-        if hasattr(self, 'equipment_module') and self.equipment_module:
-            self.equipment_module.set_client(client)
+
+        # 获取所有模块并设置客户端
+        module_attrs = [
+            "account_recharge_module",
+            "game_module",
+            "character_module",
+            "pet_module",
+            "gift_module",
+            "equipment_module",
+        ]
+
+        for module_attr in module_attrs:
+            module = getattr(self, module_attr, None)
+            if module:
+                module.set_client(client)
 
         # 设置全局消息处理函数
         if self.client:
@@ -230,7 +243,7 @@ class MainWindow(QMainWindow):
         # 在所有模块中设置当前账号，供发送命令时使用
         for i in range(self.tab_widget.count()):
             module = self.tab_widget.widget(i)
-            if module and hasattr(module, '_current_account'):
+            if module and hasattr(module, "_current_account"):
                 module._current_account = account
 
     def handle_global_receive(self, data: dict):
@@ -261,7 +274,7 @@ class MainWindow(QMainWindow):
                 self,
                 "show_info_dialog",
                 Qt.ConnectionType.QueuedConnection,
-                Q_ARG(str, content)
+                Q_ARG(str, content),
             )
         else:
             # 其他序号：添加到游戏管理模块的操作日志
@@ -270,7 +283,7 @@ class MainWindow(QMainWindow):
                 "add_operation_log",
                 Qt.ConnectionType.QueuedConnection,
                 Q_ARG(int, seq_no),
-                Q_ARG(str, content)
+                Q_ARG(str, content),
             )
 
     @pyqtSlot(str)
@@ -283,15 +296,18 @@ class MainWindow(QMainWindow):
         """
         print(f"[信息框] 准备显示: {content}")
         try:
-            result = QMessageBox.information(
-                self,
-                "服务器消息",
-                content
-            )
-            print(f"[信息框] 用户已关闭信息框 (结果: {result})")
+            try:
+                from ui.discord_messagebox import DiscordMessageBox
+
+                result = DiscordMessageBox.show_info(self, "服务器消息", content)
+                print(f"[信息框] 用户已关闭信息框 (结果: {result})")
+            except ImportError:
+                result = QMessageBox.information(self, "服务器消息", content)
+                print(f"[信息框] 用户已关闭信息框 (结果: {result})")
         except Exception as e:
             print(f"[信息框] 显示失败: {e}")
             import traceback
+
             traceback.print_exc()
 
     @pyqtSlot(int, str)
@@ -305,9 +321,9 @@ class MainWindow(QMainWindow):
         """
         print(f"[日志] 准备添加: 序号={seq_no}, 内容={content}")
         try:
-            if hasattr(self, 'game_module') and self.game_module:
+            if hasattr(self, "game_module") and self.game_module:
                 # 使用游戏管理模块的add_log方法添加日志
-                if hasattr(self.game_module, 'add_log'):
+                if hasattr(self.game_module, "add_log"):
                     self.game_module.add_log(f"[序号{seq_no}] {content}")
                     print(f"[日志] 已添加到操作日志")
                 else:
@@ -317,6 +333,7 @@ class MainWindow(QMainWindow):
         except Exception as e:
             print(f"[日志] 添加失败: {e}")
             import traceback
+
             traceback.print_exc()
 
     def update_connection_status(self, connected: bool):
@@ -351,35 +368,54 @@ class MainWindow(QMainWindow):
         content = f'do local ret={{["文本"]="{command}"'
         for key, value in data.items():
             content += f',["{key}"]="{value}"'
-        content += '} return ret end'
+        content += "} return ret end"
 
         return self.client.send(seq_no, content, "")
 
     def logout(self):
         """登出操作"""
-        reply = QMessageBox.question(
-            self,
-            '确认登出',
-            '确定要登出吗？',
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
+        try:
+            from ui.discord_messagebox import DiscordMessageBox
 
-        if reply == QMessageBox.StandardButton.Yes:
-            self.logout_signal.emit()
-            self.close()
+            reply = DiscordMessageBox.show_warning(
+                self, "确认登出", "确定要登出吗？", DiscordMessageBox.BUTTON_YES_NO
+            )
+            if reply == QDialog.DialogCode.Accepted:
+                self.logout_signal.emit()
+                self.close()
+        except ImportError:
+            reply = QMessageBox.question(
+                self,
+                "确认登出",
+                "确定要登出吗？",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+
+            if reply == QMessageBox.StandardButton.Yes:
+                self.logout_signal.emit()
+                self.close()
 
     def show_about(self):
         """显示关于对话框"""
-        QMessageBox.about(
-            self,
-            '关于 GMTools Python',
-            '<h3>GMTools Python 移植版</h3>'
-            '<p>版本: 1.0</p>'
-            '<p>移植自: 梦江南超级GM工具 Lua版</p>'
-            '<p>功能: 充值、账号管理、游戏管理</p>'
-            '<p>技术: Python + PyQt6 + MessagePack</p>'
+        about_content = (
+            "<h3>GMTools Python 移植版</h3>"
+            "<p>版本: 1.0</p>"
+            "<p>移植自: 梦江南超级GM工具 Lua版</p>"
+            "<p>功能: 充值、账号管理、游戏管理</p>"
+            "<p>技术: Python + PyQt6 + MessagePack</p>"
         )
+
+        try:
+            from ui.discord_messagebox import DiscordMessageBox
+
+            DiscordMessageBox.show_info(
+                self,
+                "关于 GMTools Python",
+                about_content.replace("<", "&lt;").replace(">", "&gt;"),
+            )
+        except ImportError:
+            QMessageBox.about(self, "关于 GMTools Python", about_content)
 
     def closeEvent(self, event):
         """窗口关闭事件"""
